@@ -983,7 +983,7 @@ var cards=bd.querySelectorAll('div[style*="font-size:14.5px"]');[].forEach.call(
 fix();setTimeout(fix,300);
 document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('[data-readall]');if(!r)return;e.stopPropagation();var sc=r.closest('.scr'),p=sc.querySelector('.pbtn');try{au.currentTime=0}catch(x){}if(au.paused&&p)p.click()},true);
 })();</script><script>(function(){var V={"t": "Fêtes et traditions", "g": "Family events and celebrations", "c": "B1-11"};function add(){try{S.forEach(function(s,k){if(k===0||k===S.length-1||s.getAttribute('data-gb'))return;var fr=s.querySelector('.frm');if(!fr||!fr.firstElementChild)return;s.setAttribute('data-gb','1');var d=document.createElement('div');d.style.cssText='margin:0 16px 2px;padding:6px 10px;border-radius:12px;background:#f4f0ff;color:#3b2f80;font:700 11.5px/1.3 Nunito,sans-serif;text-align:center';d.innerHTML='🎯 <b>'+V.t.replace(/</g,'&lt;')+'</b>';fr.firstElementChild.insertAdjacentElement('afterend',d)})}catch(e){}}add();setTimeout(add,400)})();</script><script>
-/* chichilang-reward-fix v4.6: ONE counter (the parlons:stars wallet) painted everywhere. Coins fly ONLY when a step is genuinely finished: 1 per step, 5 for Writing/Speaking. The counter ticks up as each coin lands. The legacy STARS ticker (bumpStars/flyStar, which started at a hardcoded 12 and painted over the real balance) is neutralised. NT lessons mark a step when it is ENTERED, so for them the award is held pending and only released when the learner leaves the step going forward (or reaches the summary). A step counts as already processed only if BOTH this guard and cam_prog say so - after an in-app reset clears cam_prog, stale guard entries must not block re-processing. */
+/* chichilang-reward-fix v4.7: ONE counter (the parlons:stars wallet) painted everywhere. Coins fly ONLY when a step is genuinely finished: 1 per step, 5 for Writing/Speaking. The counter ticks up as each coin lands. The legacy STARS ticker (bumpStars/flyStar, which started at a hardcoded 12 and painted over the real balance) is neutralised. NT lessons mark a step when it is ENTERED, so for them the award is held pending and only released when the learner leaves the step going forward (or reaches the summary). A step counts as already processed only if BOTH this guard and cam_prog say so - after an in-app reset clears cam_prog, stale guard entries must not block re-processing. */
 (function(){
 var SK='parlons:stars',GK='parlons:stepfx';
 function rd(){try{var o=JSON.parse(localStorage.getItem(SK)||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}}catch(e){return{}}}
@@ -1051,7 +1051,7 @@ function wrap(){
     }else{
      var delta=T-K;
      if(delta!==0){var o=rd();o.balance=(+o.balance||0)+delta;o.earnedTotal=(+o.earnedTotal||0)+delta;try{localStorage.setItem(SK,JSON.stringify(o))}catch(e){}}
-     g[key]=T;gSet(g);
+     g[key]=T;try{var S9=window.S||[];if(typeof SCR2STEP!=='undefined'&&SCR2STEP){for(var s9 in SCR2STEP){if(SCR2STEP[s9]===n){var m9=(S9[+s9].textContent||'').match(/STEP\s+(\d+)\s*\u00b7/);if(m9)g[lid()+':w'+m9[1]]=T;break}}}}catch(e){}gSet(g);
      if(T>0){queue.push({n:T,base:before});processQ()}
     }
    }
@@ -1102,13 +1102,12 @@ function activeStepNo(){
 function awardStep(n){
  var key=lid()+':w'+n, g=gRd(), progMarked=false;
  try{var p=JSON.parse(localStorage.getItem('cam_prog')||'{}');var r=p[lid()];var mn=n;if(typeof SCR2STEP!=='undefined'&&SCR2STEP){var S2=window.S||[];for(var s3=0;s3<S2.length;s3++){var mm2=(S2[s3].textContent||'').match(/STEP\s+(\d+)\s*\u00b7/);if(mm2&&+mm2[1]===n&&SCR2STEP[s3]!=null){mn=SCR2STEP[s3];break}}}progMarked=!!(r&&r.steps&&r.steps[mn])}catch(e){}
- if(typeof g[key]==='number'&&progMarked) return;
- var base=(balSnap[n]!=null)?balSnap[n]:bal();
- var K=bal()-base; if(K<0)K=0;
- var ty=stepType(n); var T=(ty==='WRITING'||ty==='SPEAKING')?5:Math.max(1,K);
- var delta=T-K;
+ if(typeof g[key]==='number')return; if(typeof g[lid()+':'+mn]==='number')return;
+ var base=bal();
+ var ty=stepType(n); var T=(ty==='WRITING'||ty==='SPEAKING')?5:1;
+ var delta=T;
  if(delta!==0){var o=rd();o.balance=(+o.balance||0)+delta;o.earnedTotal=(+o.earnedTotal||0)+delta;try{localStorage.setItem(SK,JSON.stringify(o))}catch(e){}}
- g[key]=T; gSet(g);
+ g[key]=T; g[lid()+':'+mn]=T; gSet(g);
  if(T>0){queue.push({n:T,base:base});processQ()}
 }
 function watchSteps(){

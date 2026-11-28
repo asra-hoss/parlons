@@ -190,7 +190,7 @@ function renderDos(lv, d){
       }).join('') + '</div>'
     + '</div></div>';
   document.getElementById('bk2').onclick=()=>{ renderLevel(lv); show('v-level'); };
-  document.querySelectorAll('#v-dos .lcard').forEach(c=>c.onclick=()=>{ location.href='/'+c.dataset.dir+'/'; });
+  document.querySelectorAll('#v-dos .lcard').forEach(c=>c.onclick=()=>{ location.href='/'+c.dataset.dir+'/?v=1128d'; });
 }
 const q = document.getElementById('q');
 /* full-content search v5: item-level index. Title/Goal/Dossier matches behave as
@@ -261,8 +261,8 @@ function previewOf(h){
 }
 function tagOf(h){ return h.tier===5 && h.it ? h.it.kind : TIERS[h.tier]; }
 function linkOf(h){
-  if(h.it && h.tier>=3) return '/'+h.l.dir+'/#dl='+h.it.scr+((h.it.card!==undefined && h.it.card>=0)?'&fc='+h.it.card:'');
-  return '/'+h.l.dir+'/';
+  if(h.it && h.tier>=3) return '/'+h.l.dir+'/?v=1128d#dl='+h.it.scr+((h.it.card!==undefined && h.it.card>=0)?'&fc='+h.it.card:'');
+  return '/'+h.l.dir+'/?v=1128d';
 }
 function runSearch(){
   const raw = q.value.trim().toLowerCase();
