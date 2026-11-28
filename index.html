@@ -1123,5 +1123,30 @@ var mo=new MutationObserver(tryClick);mo.observe(document.documentElement,{child
   tick();
 })();
 </script>
+<script id="chichilang-logo-disc">
+(function () {
+  // The profile button is a blue-gradient disc; when the avatar inside it is
+  // the Chichilang logo itself (photo-less accounts), the disc must not show —
+  // the logo sits directly on the page. Photo avatars are untouched.
+  function fix() {
+    try {
+      var imgs = document.querySelectorAll('img');
+      for (var i = 0; i < imgs.length; i++) {
+        var s = imgs[i].getAttribute('src') || '';
+        if (s.indexOf('chichilang-mark') < 0) continue;
+        var b = imgs[i].closest ? imgs[i].closest('button') : null;
+        if (b && !b.__logoDiscFixed) {
+          b.__logoDiscFixed = true;
+          b.style.background = 'transparent';
+          b.style.boxShadow = 'none';
+        }
+      }
+    } catch (e) {}
+  }
+  new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(fix, 1200);
+  fix();
+})();
+</script>
 </body>
 </html>
