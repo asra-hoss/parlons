@@ -31,6 +31,9 @@
     font-size:18px; font-weight:700; cursor:pointer; width:100%;
     -webkit-tap-highlight-color:transparent; }
   #btn-continue { background:#ff5733; color:#fff; }
+  #say { position:fixed; left:14px; right:14px; bottom:18px; z-index:30; display:none;
+    background:rgba(22,50,79,.92); color:#fff; font-size:16px; font-weight:600;
+    padding:13px 16px; border-radius:16px; text-align:center; line-height:1.35; }
   #btn-practice { background:#eef4fb; color:#16324f; }
 </style>
 </head>
@@ -57,6 +60,8 @@
 </div>
 
 <!-- Guide choices -->
+<div id="say" role="status"></div>
+
 <div id="choices">
   <div class="q">Shall we continue your lesson, or practice something else?</div>
   <button id="btn-continue">Continue my lesson</button>
@@ -92,13 +97,27 @@
   }
 
   /* ---------- speech (best effort; unverifiable headless) ---------- */
+  var sayEl = document.getElementById('say');
+  function showSay(text) { sayEl.textContent = text; sayEl.style.display = 'block'; }
   function speak(text) {
+    showSay(text);
     try {
       if (!('speechSynthesis' in window)) return;
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US';
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
+      var doSpeak = function () {
+        try {
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          speechSynthesis.cancel();
+          speechSynthesis.speak(u);
+        } catch (e) {}
+      };
+      if (speechSynthesis.getVoices && speechSynthesis.getVoices().length === 0 &&
+          'onvoiceschanged' in speechSynthesis) {
+        var done = false;
+        speechSynthesis.onvoiceschanged = function () { if (!done) { done = true; doSpeak(); } };
+        doSpeak();
+        setTimeout(function () { if (!done) { done = true; doSpeak(); } }, 600);
+      } else doSpeak();
     } catch (e) {}
   }
   function startListening() {
@@ -205,12 +224,48 @@
     if (!btn) { window.__aiTest.error = 'Continue button not found'; return; }
     btn.click();
     window.__aiTest.stage = 'opening-lesson';
+    showSay('Opening your lesson…');
+
+    /* advance past the lesson cover (Start lesson / Continue) to reach Listening.
+       The click is retried until the active screen actually changes: an early
+       click can land before the lesson's own JS has wired the button. */
+    var advanced = false;
+    (async function () {})(); /* noop to keep structure clear */
+    var advT0 = Date.now();
+    while (Date.now() - advT0 < 25000 && !advanced) {
+      var d2 = fdoc();
+      if (d2) {
+        var href2 = '';
+        try { href2 = frame.contentWindow.location.href; } catch (e) {}
+        if (/lesson/.test(href2)) {
+          var scrs = Array.prototype.slice.call(d2.querySelectorAll('.scr'));
+          var onIdx = -1;
+          for (var i = 0; i < scrs.length; i++) if (scrs[i].classList.contains('on')) { onIdx = i; break; }
+          if (onIdx > 0) { advanced = true; break; }
+          if (onIdx === 0) {
+            var cbs = Array.prototype.slice.call(scrs[0].querySelectorAll('button'))
+              .filter(function (b) { return vis(b) && /Start lesson|Start|Continue|Next/.test(b.textContent); });
+            cbs.sort(function (a, b) { return area(b) - area(a); });
+            if (cbs.length) {
+              cbs[0].click();
+              await sleep(1000);
+              var scrs2 = Array.prototype.slice.call(d2.querySelectorAll('.scr'));
+              for (var j = 0; j < scrs2.length; j++) if (scrs2[j].classList.contains('on') && j > 0) { advanced = true; break; }
+            } else await sleep(500);
+          } else await sleep(500);
+        } else await sleep(400);
+      } else await sleep(400);
+    }
+    window.__aiTest.advanced = advanced;
+    if (advanced) window.__aiTest.stage = 'in-lesson';
 
     var ctrl = await waitFor(function () {
       var d = fdoc(); if (!d) return null;
       var href = '';
       try { href = frame.contentWindow.location.href; } catch (e) {}
       if (!/lesson/.test(href)) return null;
+      var pb = d.querySelector('.scr.on .pbtn') || d.querySelector('.pbtn');
+      if (pb && vis(pb)) return { play: pb };
       var audio = d.querySelector('audio');
       if (audio) return { audio: audio };
       var play = Array.prototype.slice.call(d.querySelectorAll('button, [role="button"], a'))
@@ -222,12 +277,36 @@
       return play ? { play: play } : null;
     }, 40000);
     if (!ctrl) { window.__aiTest.stage = 'lesson-noplay'; window.__aiTest.error = 'no audio/play control found'; return; }
-    speak('Listen to this.');
-    window.__aiTest.stage = 'lesson-playing';
     try {
       if (ctrl.audio) { var p = ctrl.audio.play(); if (p && p.catch) p.catch(function () {}); }
       else ctrl.play.click();
     } catch (e) {}
+    window.__aiTest.stage = 'lesson-starting';
+
+    /* verify playback really started (the player flips its icon to pause and
+       the clock starts moving). A programmatic click is not a user gesture,
+       so the browser may block autoplay — then ask her to tap play herself. */
+    var started = await waitFor(function () {
+      var d = fdoc(); if (!d) return null;
+      var pb = d.querySelector('.scr.on .pbtn') || d.querySelector('.pbtn');
+      if (!pb) return null;
+      var path = pb.querySelector('path');
+      var dd = path ? (path.getAttribute('d') || '') : '';
+      var t = d.querySelector('.scr.on .ptime') || d.querySelector('.ptime');
+      var clockMoved = t && t.textContent && t.textContent !== '0:00';
+      return (!/M8 5\.5v13/.test(dd) || clockMoved) ? true : null;
+    }, 4000, 400);
+    var dNow = fdoc();
+    if (started) {
+      window.__aiTest.stage = 'lesson-playing';
+      speak('Listen to this.');
+    } else if (dNow && dNow.querySelector('.pbtn')) {
+      window.__aiTest.stage = 'lesson-tap-play';
+      speak('Almost there — tap the big blue play button to start the listening.');
+    } else {
+      window.__aiTest.stage = 'lesson-open';
+      showSay('Your lesson is open.');
+    }
   }
 
   function practice() {
