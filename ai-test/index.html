@@ -11,10 +11,12 @@
 
   /* Overlay tile placed exactly over the app's real "Games" tile */
   #ai-tile { position:fixed; display:none; z-index:10; cursor:pointer;
-    background:#ffffff; border-radius:24px;
+    background:#ffffff; border-radius:24px; border:0; padding:0; margin:0;
+    font-family:inherit; appearance:none; -webkit-appearance:none;
     box-shadow:0 6px 16px rgba(30,58,95,.14);
     flex-direction:column; align-items:center; justify-content:center; gap:3px;
     -webkit-tap-highlight-color:transparent; user-select:none; }
+  #ai-tile:active { transform:scale(.96); }
   #ai-tile .face-btn { width:38px; height:38px; border-radius:50%;
     background:#ff5733; display:flex; align-items:center; justify-content:center;
     box-shadow:0 3px 8px rgba(255,87,51,.45), inset 0 0 0 2px #ffffff; }
@@ -42,7 +44,7 @@
 <iframe id="app" src="../" title="ChiChiLang app (test copy)"></iframe>
 
 <!-- AI Study overlay tile (positioned over the real Games tile at runtime) -->
-<div id="ai-tile" role="button" aria-label="AI Study">
+<button type="button" id="ai-tile" aria-label="AI Study">
   <div class="face-btn">
     <svg viewBox="0 0 100 100" aria-hidden="true">
       <path d="M21 60 A31 31 0 0 1 79 60" fill="none" stroke="#079fa0" stroke-width="7" stroke-linecap="round"/>
@@ -57,7 +59,7 @@
     </svg>
   </div>
   <div class="lbl">AI Study</div>
-</div>
+</button>
 
 <!-- Guide choices -->
 <div id="say" role="status"></div>
@@ -144,17 +146,23 @@
     els.sort(function (a, b) { return area(b) - area(a); });
     return els[0]; /* largest exact-text match = the tile itself */
   }
+  var lastRect = '', missCount = 0;
   function placeOverlay() {
     var d = fdoc(); if (!d) return false;
     var g = findGamesTile(d); if (!g) return false;
     var r = g.getBoundingClientRect();
+    if (r.width < 40 || r.height < 30) return false;
     var fr = frame.getBoundingClientRect();
     var left = fr.left + r.left, top = fr.top + r.top;
-    tile.style.left = left + 'px';
-    tile.style.top = top + 'px';
-    tile.style.width = r.width + 'px';
-    tile.style.height = r.height + 'px';
-    tile.style.display = 'flex';
+    var key = [Math.round(left), Math.round(top), Math.round(r.width), Math.round(r.height)].join(',');
+    if (key !== lastRect) {
+      lastRect = key;
+      tile.style.left = left + 'px';
+      tile.style.top = top + 'px';
+      tile.style.width = r.width + 'px';
+      tile.style.height = r.height + 'px';
+    }
+    if (tile.style.display !== 'flex') tile.style.display = 'flex';
     window.__aiTest.gamesRect = { x: left, y: top, width: r.width, height: r.height };
     return true;
   }
@@ -166,8 +174,8 @@
   function watchHome() {
     setInterval(function () {
       if (continued) return;
-      if (placeOverlay()) window.__aiTest.stage = 'home';
-      else if (tile.style.display !== 'none') tile.style.display = 'none';
+      if (placeOverlay()) { missCount = 0; window.__aiTest.stage = 'home'; }
+      else if (++missCount >= 3 && tile.style.display !== 'none') tile.style.display = 'none';
     }, 700);
   }
 
@@ -199,12 +207,19 @@
   }
 
   /* ---------- guide flow ---------- */
-  tile.addEventListener('click', function () {
+  var lastTileTap = 0;
+  function openGuide() {
+    var now = Date.now();
+    if (now - lastTileTap < 700) return;
+    lastTileTap = now;
     window.__aiTest.stage = 'guide';
-    speak('Hi! Shall we continue your lesson, or practice something else?');
     choices.style.display = 'flex';
-    startListening();
-  });
+    showSay('Hi! Shall we continue your lesson, or practice something else?');
+    try { speak('Hi! Shall we continue your lesson, or practice something else?'); } catch (e) {}
+    try { startListening(); } catch (e) {}
+  }
+  tile.addEventListener('click', openGuide);
+  tile.addEventListener('touchend', function (e) { e.preventDefault(); openGuide(); }, { passive: false });
 
   async function continueLesson() {
     if (continued) return; continued = true;
@@ -315,8 +330,22 @@
     window.__aiTest.stage = 'practice';
   }
 
-  document.getElementById('btn-continue').addEventListener('click', continueLesson);
-  document.getElementById('btn-practice').addEventListener('click', practice);
+  var lastBtnTap = 0;
+  function guardBtn(fn) {
+    return function (e) {
+      if (e && e.cancelable) e.preventDefault();
+      var now = Date.now();
+      if (now - lastBtnTap < 700) return;
+      lastBtnTap = now;
+      fn();
+    };
+  }
+  var onContinue = guardBtn(continueLesson);
+  var onPractice = guardBtn(practice);
+  document.getElementById('btn-continue').addEventListener('click', onContinue);
+  document.getElementById('btn-continue').addEventListener('touchend', onContinue, { passive: false });
+  document.getElementById('btn-practice').addEventListener('click', onPractice);
+  document.getElementById('btn-practice').addEventListener('touchend', onPractice, { passive: false });
 
   guestFlow();
   watchHome();
