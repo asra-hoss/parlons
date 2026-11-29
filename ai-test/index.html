@@ -36,7 +36,7 @@
 </head>
 <body>
 
-<iframe id="app" src="/" title="ChiChiLang app (test copy)"></iframe>
+<iframe id="app" src="../" title="ChiChiLang app (test copy)"></iframe>
 
 <!-- AI Study overlay tile (positioned over the real Games tile at runtime) -->
 <div id="ai-tile" role="button" aria-label="AI Study">
@@ -140,20 +140,32 @@
     return true;
   }
 
-  /* ---------- guest flow inside the iframe ---------- */
+  /* ---------- overlay watcher: show the tile whenever Home is up ----------
+     The overlay is NOT gated on the guest flow: signed-in users land on Home
+     directly, and other UI languages never match the English flow texts. */
+  var continued = false;
+  function watchHome() {
+    setInterval(function () {
+      if (continued) return;
+      if (placeOverlay()) window.__aiTest.stage = 'home';
+      else if (tile.style.display !== 'none') tile.style.display = 'none';
+    }, 700);
+  }
+
+  /* ---------- guest flow inside the iframe (best effort only) ---------- */
   async function guestFlow() {
     window.__aiTest.stage = 'guest';
     var el = await waitFor(function () {
       var d = fdoc(); return d && exactEls(d, 'I already know my level')[0];
     }, 60000);
-    if (!el) { window.__aiTest.error = 'level link not found'; return; }
+    if (!el) { window.__aiTest.note = 'no guest landing (signed in or other language)'; return; }
     el.click();
     await sleep(1200);
 
     el = await waitFor(function () {
       var d = fdoc(); return d && exactEls(d, 'A1')[0];
     }, 20000);
-    if (!el) { window.__aiTest.error = 'A1 not found'; return; }
+    if (!el) { window.__aiTest.note = 'A1 not found'; return; }
     el.click();
     await sleep(1200);
 
@@ -162,17 +174,9 @@
       return Array.prototype.slice.call(d.querySelectorAll('button'))
         .filter(function (b) { return vis(b) && /Start at/.test(b.textContent); })[0] || null;
     }, 20000);
-    if (!el) { window.__aiTest.error = 'Start button not found'; return; }
+    if (!el) { window.__aiTest.note = 'Start button not found'; return; }
     el.click();
     window.__aiTest.stage = 'to-home';
-
-    var ok = await waitFor(function () { return placeOverlay(); }, 40000);
-    if (!ok) { window.__aiTest.error = 'Games tile not found'; return; }
-    window.__aiTest.stage = 'home';
-    /* keep the overlay glued to the tile if the app re-renders */
-    setInterval(function () {
-      if (tile.style.display !== 'none' && choices.style.display !== 'flex') placeOverlay();
-    }, 900);
   }
 
   /* ---------- guide flow ---------- */
@@ -183,7 +187,6 @@
     startListening();
   });
 
-  var continued = false;
   async function continueLesson() {
     if (continued) return; continued = true;
     window.__aiTest.stage = 'continue';
@@ -237,6 +240,7 @@
   document.getElementById('btn-practice').addEventListener('click', practice);
 
   guestFlow();
+  watchHome();
 })();
 </script>
 </body>
