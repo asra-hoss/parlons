@@ -190,7 +190,7 @@ function renderDos(lv, d){
       }).join('') + '</div>'
     + '</div></div>';
   document.getElementById('bk2').onclick=()=>{ renderLevel(lv); show('v-level'); };
-  document.querySelectorAll('#v-dos .lcard').forEach(c=>c.onclick=()=>{ location.href='/'+c.dataset.dir+'/?v=1128f'; });
+  document.querySelectorAll('#v-dos .lcard').forEach(c=>c.onclick=()=>{ location.href='/'+c.dataset.dir+'/?v=1128g'; });
 }
 const q = document.getElementById('q');
 /* full-content search v5: item-level index. Title/Goal/Dossier matches behave as
@@ -261,8 +261,8 @@ function previewOf(h){
 }
 function tagOf(h){ return h.tier===5 && h.it ? h.it.kind : TIERS[h.tier]; }
 function linkOf(h){
-  if(h.it && h.tier>=3) return '/'+h.l.dir+'/?v=1128f#dl='+h.it.scr+((h.it.card!==undefined && h.it.card>=0)?'&fc='+h.it.card:'');
-  return '/'+h.l.dir+'/?v=1128f';
+  if(h.it && h.tier>=3) return '/'+h.l.dir+'/?v=1128g#dl='+h.it.scr+((h.it.card!==undefined && h.it.card>=0)?'&fc='+h.it.card:'');
+  return '/'+h.l.dir+'/?v=1128g';
 }
 function runSearch(){
   const raw = q.value.trim().toLowerCase();
@@ -316,7 +316,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     var row = t.closest ? t.closest('[data-href]') : null;
     if(row){ e.preventDefault(); e.stopPropagation(); window.top.location.href = row.getAttribute('data-href'); return; }
     var card = t.closest ? t.closest('[data-dir]') : null;
-    if(card){ e.preventDefault(); e.stopPropagation(); window.top.location.href = '/' + card.getAttribute('data-dir') + '/?v=1128f'; return; }
+    if(card){ e.preventDefault(); e.stopPropagation(); window.top.location.href = '/' + card.getAttribute('data-dir') + '/?v=1128g'; return; }
   }, true);
 })();
 </script>
