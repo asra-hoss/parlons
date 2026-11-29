@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>AI Study — TEST (standalone)</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; background:#c9dffc; overflow:hidden;
+    font-family:-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  #app { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; }
+
+  /* Overlay tile placed exactly over the app's real "Games" tile */
+  #ai-tile { position:fixed; display:none; z-index:10; cursor:pointer;
+    background:#ffffff; border-radius:24px;
+    box-shadow:0 6px 16px rgba(30,58,95,.14);
+    flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    -webkit-tap-highlight-color:transparent; user-select:none; }
+  #ai-tile .face-btn { width:38px; height:38px; border-radius:50%;
+    background:#ff5733; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 3px 8px rgba(255,87,51,.45), inset 0 0 0 2px #ffffff; }
+  #ai-tile .face-btn svg { width:32px; height:32px; display:block; }
+  #ai-tile .lbl { font-size:12.5px; font-weight:800; color:#22316e; line-height:1; }
+
+  /* Guide choice sheet */
+  #choices { position:fixed; left:0; right:0; bottom:0; z-index:20; display:none;
+    flex-direction:column; gap:12px; padding:20px 18px 30px;
+    background:#ffffff; border-radius:26px 26px 0 0;
+    box-shadow:0 -8px 30px rgba(30,58,95,.25); }
+  #choices .q { font-size:17px; font-weight:700; color:#16324f; text-align:center; margin:2px 0 4px; }
+  #choices button { border:0; border-radius:999px; padding:17px 10px;
+    font-size:18px; font-weight:700; cursor:pointer; width:100%;
+    -webkit-tap-highlight-color:transparent; }
+  #btn-continue { background:#ff5733; color:#fff; }
+  #btn-practice { background:#eef4fb; color:#16324f; }
+</style>
+</head>
+<body>
+
+<iframe id="app" src="/" title="ChiChiLang app (test copy)"></iframe>
+
+<!-- AI Study overlay tile (positioned over the real Games tile at runtime) -->
+<div id="ai-tile" role="button" aria-label="AI Study">
+  <div class="face-btn">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M21 60 A31 31 0 0 1 79 60" fill="none" stroke="#079fa0" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="50" cy="57" r="26" fill="#fff4e6"/>
+      <circle cx="34.5" cy="62" r="3.6" fill="#fd9678" opacity="0.85"/>
+      <circle cx="65.5" cy="62" r="3.6" fill="#fd9678" opacity="0.85"/>
+      <circle cx="41" cy="54" r="3.4" fill="#2b2a26"/>
+      <circle cx="59" cy="54" r="3.4" fill="#2b2a26"/>
+      <path d="M41 63 Q50 71 59 63" fill="none" stroke="#2b2a26" stroke-width="3" stroke-linecap="round"/>
+      <rect x="14" y="53" width="11" height="21" rx="5.5" fill="#079fa0"/>
+      <rect x="75" y="53" width="11" height="21" rx="5.5" fill="#079fa0"/>
+    </svg>
+  </div>
+  <div class="lbl">AI Study</div>
+</div>
+
+<!-- Guide choices -->
+<div id="choices">
+  <div class="q">Shall we continue your lesson, or practice something else?</div>
+  <button id="btn-continue">Continue my lesson</button>
+  <button id="btn-practice">Practice</button>
+</div>
+
+<script>
+(function () {
+  var frame   = document.getElementById('app');
+  var tile    = document.getElementById('ai-tile');
+  var choices = document.getElementById('choices');
+  window.__aiTest = { stage: 'boot' };
+
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  function fdoc() { try { return frame.contentDocument; } catch (e) { return null; } }
+  function vis(el) { return !!el && el.getClientRects().length > 0; }
+  function area(el) { var r = el.getBoundingClientRect(); return r.width * r.height; }
+  function exactEls(doc, txt) {
+    return Array.prototype.slice.call(
+      doc.querySelectorAll('button, a, [role="button"], div, span')
+    ).filter(function (e) { return vis(e) && e.textContent.trim() === txt; });
+  }
+  function waitFor(fn, timeout, step) {
+    timeout = timeout || 30000; step = step || 350;
+    var t0 = Date.now();
+    return (async function () {
+      while (Date.now() - t0 < timeout) {
+        try { var v = fn(); if (v) return v; } catch (e) {}
+        await sleep(step);
+      }
+      return null;
+    })();
+  }
+
+  /* ---------- speech (best effort; unverifiable headless) ---------- */
+  function speak(text) {
+    try {
+      if (!('speechSynthesis' in window)) return;
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function startListening() {
+    try {
+      var SR = window.webkitSpeechRecognition || window.SpeechRecognition;
+      if (!SR) return;
+      var rec = new SR();
+      rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
+      rec.onresult = function (e) {
+        var t = (e.results[0][0].transcript || '').toLowerCase();
+        if (t.indexOf('continue') >= 0) continueLesson();
+        else if (t.indexOf('practice') >= 0) practice();
+      };
+      rec.onerror = function () {};
+      rec.start();
+      window.__aiTest.recognition = 'started';
+    } catch (e) {}
+  }
+
+  /* ---------- overlay placement over the real Games tile ---------- */
+  function findGamesTile(doc) {
+    var els = exactEls(doc, 'Games');
+    if (!els.length) return null;
+    els.sort(function (a, b) { return area(b) - area(a); });
+    return els[0]; /* largest exact-text match = the tile itself */
+  }
+  function placeOverlay() {
+    var d = fdoc(); if (!d) return false;
+    var g = findGamesTile(d); if (!g) return false;
+    var r = g.getBoundingClientRect();
+    var fr = frame.getBoundingClientRect();
+    var left = fr.left + r.left, top = fr.top + r.top;
+    tile.style.left = left + 'px';
+    tile.style.top = top + 'px';
+    tile.style.width = r.width + 'px';
+    tile.style.height = r.height + 'px';
+    tile.style.display = 'flex';
+    window.__aiTest.gamesRect = { x: left, y: top, width: r.width, height: r.height };
+    return true;
+  }
+
+  /* ---------- guest flow inside the iframe ---------- */
+  async function guestFlow() {
+    window.__aiTest.stage = 'guest';
+    var el = await waitFor(function () {
+      var d = fdoc(); return d && exactEls(d, 'I already know my level')[0];
+    }, 60000);
+    if (!el) { window.__aiTest.error = 'level link not found'; return; }
+    el.click();
+    await sleep(1200);
+
+    el = await waitFor(function () {
+      var d = fdoc(); return d && exactEls(d, 'A1')[0];
+    }, 20000);
+    if (!el) { window.__aiTest.error = 'A1 not found'; return; }
+    el.click();
+    await sleep(1200);
+
+    el = await waitFor(function () {
+      var d = fdoc(); if (!d) return null;
+      return Array.prototype.slice.call(d.querySelectorAll('button'))
+        .filter(function (b) { return vis(b) && /Start at/.test(b.textContent); })[0] || null;
+    }, 20000);
+    if (!el) { window.__aiTest.error = 'Start button not found'; return; }
+    el.click();
+    window.__aiTest.stage = 'to-home';
+
+    var ok = await waitFor(function () { return placeOverlay(); }, 40000);
+    if (!ok) { window.__aiTest.error = 'Games tile not found'; return; }
+    window.__aiTest.stage = 'home';
+    /* keep the overlay glued to the tile if the app re-renders */
+    setInterval(function () {
+      if (tile.style.display !== 'none' && choices.style.display !== 'flex') placeOverlay();
+    }, 900);
+  }
+
+  /* ---------- guide flow ---------- */
+  tile.addEventListener('click', function () {
+    window.__aiTest.stage = 'guide';
+    speak('Hi! Shall we continue your lesson, or practice something else?');
+    choices.style.display = 'flex';
+    startListening();
+  });
+
+  var continued = false;
+  async function continueLesson() {
+    if (continued) return; continued = true;
+    window.__aiTest.stage = 'continue';
+    speak('Great — opening your lesson. Listen to this first.');
+    choices.style.display = 'none';
+    tile.style.display = 'none';
+
+    var btn = await waitFor(function () {
+      var d = fdoc(); if (!d) return null;
+      var bs = Array.prototype.slice.call(d.querySelectorAll('button'))
+        .filter(function (b) { return vis(b) && /Continue/.test(b.textContent); });
+      if (!bs.length) return null;
+      bs.sort(function (a, b) { return area(b) - area(a); });
+      return bs[0];
+    }, 15000);
+    if (!btn) { window.__aiTest.error = 'Continue button not found'; return; }
+    btn.click();
+    window.__aiTest.stage = 'opening-lesson';
+
+    var ctrl = await waitFor(function () {
+      var d = fdoc(); if (!d) return null;
+      var href = '';
+      try { href = frame.contentWindow.location.href; } catch (e) {}
+      if (!/lesson/.test(href)) return null;
+      var audio = d.querySelector('audio');
+      if (audio) return { audio: audio };
+      var play = Array.prototype.slice.call(d.querySelectorAll('button, [role="button"], a'))
+        .filter(function (e) {
+          return vis(e) && (/play/i.test(e.getAttribute('aria-label') || '') ||
+                            /play/i.test(e.textContent) ||
+                            /play/i.test(String(e.className)));
+        })[0];
+      return play ? { play: play } : null;
+    }, 40000);
+    if (!ctrl) { window.__aiTest.stage = 'lesson-noplay'; window.__aiTest.error = 'no audio/play control found'; return; }
+    speak('Listen to this.');
+    window.__aiTest.stage = 'lesson-playing';
+    try {
+      if (ctrl.audio) { var p = ctrl.audio.play(); if (p && p.catch) p.catch(function () {}); }
+      else ctrl.play.click();
+    } catch (e) {}
+  }
+
+  function practice() {
+    speak('Okay — tap anything on the screen to practice.');
+    choices.style.display = 'none';
+    window.__aiTest.stage = 'practice';
+  }
+
+  document.getElementById('btn-continue').addEventListener('click', continueLesson);
+  document.getElementById('btn-practice').addEventListener('click', practice);
+
+  guestFlow();
+})();
+</script>
+</body>
+</html>
