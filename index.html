@@ -883,25 +883,62 @@ studyPlan();
 @media (prefers-reduced-motion: reduce){[data-star-chip="true"] img,[aria-label="\u00c9toiles"] img{animation:none}}
 </style>
 <script id="chichilang-progress-collection">
-/* Progress tab -> Collection page (Nov 27, 2026, Asra's instruction).
-   The old Progress stays untouched in the app; removing this script restores it.
+/* Progress tab -> Collection, EMBEDDED in the app (Nov 28, 2026, Asra's instruction:
+   "put it inside the app" — no full page reload, no white flash to Contest/Team/Roadmap).
+   The Collection loads once in a full-screen iframe kept alive under the app;
+   its bottom-nav taps message the shell, which hides the frame and clicks the app nav.
+   The old in-app Progress stays untouched; removing this script restores it.
    Backup of the pre-change shell: /progress-copy/home-with-old-progress.html */
 (function(){
+  var frame = null;
+  function openColl(){
+    if(!frame){
+      frame = document.createElement('iframe');
+      frame.id = 'cl-coll-frame';
+      frame.src = '/progress-copy/collection-app.html?v=5';
+      frame.setAttribute('title', 'Progress');
+      frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#fff;';
+      document.body.appendChild(frame);
+    }
+    frame.style.display = 'block';
+  }
+  function clickNav(label){
+    var tries = 0;
+    var iv = setInterval(function(){
+      tries++;
+      var btns = document.querySelectorAll('button, a, [role="button"]');
+      for(var k = 0; k < btns.length; k++){
+        var b = btns[k];
+        if((b.textContent || '').trim() === label){
+          if(b.getAttribute('aria-current') === 'page'){ clearInterval(iv); return; }
+          b.click();
+          if(b.getAttribute('aria-current') === 'page'){ clearInterval(iv); return; }
+        }
+      }
+      if(tries > 60) clearInterval(iv);
+    }, 250);
+  }
+  window.addEventListener('message', function(e){
+    if(e.data && e.data.clNav){
+      if(frame) frame.style.display = 'none';
+      clickNav(e.data.clNav);
+    }
+  });
   document.addEventListener('click', function(e){
     var t = e.target;
     if(!t || t.nodeType !== 1) return;
+    if(frame && t === frame) return;
     var el = t.closest ? t.closest('button,a,[role="button"],div,span') : null;
     var hops = 0;
     while(el && hops < 6){
       var txt = (el.textContent || '').trim();
       if(txt === 'Progress'){
-        /* only the bottom nav: its bar also holds Roadmap/Home */
         var bar = el.parentElement, bhops = 0;
         while(bar && bhops < 5){
           var bt = bar.textContent || '';
           if(bt.indexOf('Roadmap') > -1 && bt.indexOf('Home') > -1){
             e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-            location.href = '/progress-copy/collection-app.html?v=4';
+            openColl();
             return;
           }
           bar = bar.parentElement; bhops++;

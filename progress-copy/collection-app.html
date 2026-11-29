@@ -295,5 +295,30 @@ renderHome();
 (function(){function go(){var m=document.createElement('main');m.className='scrollframe';var nav=document.querySelector('.bnav');var views=document.querySelectorAll('.view');if(!views.length)return;document.body.insertBefore(m,nav);for(var i=0;i<views.length;i++)m.appendChild(views[i]);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
 </script>
+
+<script id="cl-embed-bridge">
+/* When embedded in the app shell (iframe): bottom-nav taps message the shell
+   (no reload, no white flash); lesson links open in the top window as before. */
+(function(){
+  if(window.parent === window) return;
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || t.nodeType !== 1) return;
+    var a = t.closest ? t.closest('a[href]') : null;
+    if(a){
+      var href = a.getAttribute('href') || '';
+      var m = href.match(/[?&]go=([A-Za-z]+)/);
+      if(m){ e.preventDefault(); e.stopPropagation(); window.parent.postMessage({clNav: m[1]}, '*'); return; }
+      if(href === '/' || href === ''){ e.preventDefault(); e.stopPropagation(); window.parent.postMessage({clNav: 'Home'}, '*'); return; }
+      if(href.indexOf('lesson-') > -1){ e.preventDefault(); e.stopPropagation(); window.top.location.href = href; return; }
+      e.preventDefault(); e.stopPropagation(); return;
+    }
+    var row = t.closest ? t.closest('[data-href]') : null;
+    if(row){ e.preventDefault(); e.stopPropagation(); window.top.location.href = row.getAttribute('data-href'); return; }
+    var card = t.closest ? t.closest('[data-dir]') : null;
+    if(card){ e.preventDefault(); e.stopPropagation(); window.top.location.href = '/' + card.getAttribute('data-dir') + '/?v=1128d'; return; }
+  }, true);
+})();
+</script>
 </body>
 </html>
