@@ -216,7 +216,7 @@
     choices.style.display = 'flex';
     showSay('Hi! Shall we continue your lesson, or practice something else?');
     try { speak('Hi! Shall we continue your lesson, or practice something else?'); } catch (e) {}
-    try { startListening(); } catch (e) {}
+    /* no speech recognition: it made iOS demand microphone access (her complaint) */
   }
   tile.addEventListener('click', openGuide);
   tile.addEventListener('touchend', function (e) { e.preventDefault(); openGuide(); }, { passive: false });
