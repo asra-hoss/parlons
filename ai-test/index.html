@@ -7,45 +7,65 @@
 <style>
   html, body { margin:0; padding:0; height:100%; background:#c9dffc; overflow:hidden;
     font-family:-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  #app { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; }
+  iframe.app { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; background:#f6f3ff; }
+  /* the preloaded lesson waits underneath, invisible and untouchable */
+  iframe.app.behind { opacity:0; pointer-events:none; z-index:-1; }
+  button { font-family:inherit; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 
-  /* Overlay tile placed exactly over the app's real "Games" tile */
+  /* AI Study tile, placed exactly over the app's real "Games" tile */
   #ai-tile { position:fixed; display:none; z-index:10; cursor:pointer;
     background:#ffffff; border-radius:24px; border:0; padding:0; margin:0;
-    font-family:inherit; appearance:none; -webkit-appearance:none;
+    appearance:none; -webkit-appearance:none;
     box-shadow:0 6px 16px rgba(30,58,95,.14);
-    flex-direction:column; align-items:center; justify-content:center; gap:3px;
-    -webkit-tap-highlight-color:transparent; user-select:none; }
+    flex-direction:column; align-items:center; justify-content:center; gap:3px; user-select:none; }
   #ai-tile:active { transform:scale(.96); }
-  #ai-tile .face-btn { width:38px; height:38px; border-radius:50%;
-    background:#ff5733; display:flex; align-items:center; justify-content:center;
+  .face { width:38px; height:38px; border-radius:50%; background:#ff5733; flex:none;
+    display:flex; align-items:center; justify-content:center;
     box-shadow:0 3px 8px rgba(255,87,51,.45), inset 0 0 0 2px #ffffff; }
-  #ai-tile .face-btn svg { width:32px; height:32px; display:block; }
+  .face svg { width:32px; height:32px; display:block; }
   #ai-tile .lbl { font-size:12.5px; font-weight:800; color:#22316e; line-height:1; }
 
-  /* Guide choice sheet */
-  #choices { position:fixed; left:0; right:0; bottom:0; z-index:20; display:none;
-    flex-direction:column; gap:12px; padding:20px 18px 30px;
-    background:#ffffff; border-radius:26px 26px 0 0;
-    box-shadow:0 -8px 30px rgba(30,58,95,.25); }
-  #choices .q { font-size:17px; font-weight:700; color:#16324f; text-align:center; margin:2px 0 4px; }
-  #choices button { border:0; border-radius:999px; padding:17px 10px;
-    font-size:18px; font-weight:700; cursor:pointer; width:100%;
-    -webkit-tap-highlight-color:transparent; }
+  /* dim layer behind the question sheet */
+  #dim { position:fixed; inset:0; z-index:15; display:none; background:rgba(22,50,79,.28); }
+
+  /* guide question sheet */
+  #sheet { position:fixed; left:0; right:0; bottom:0; z-index:20; display:none;
+    flex-direction:column; gap:12px; padding:20px 18px calc(24px + env(safe-area-inset-bottom));
+    background:#ffffff; border-radius:26px 26px 0 0; box-shadow:0 -8px 30px rgba(30,58,95,.25); }
+  #sheet .head { display:flex; align-items:center; gap:12px; margin-bottom:4px; }
+  #sheet .q { font-size:17px; font-weight:700; color:#16324f; line-height:1.3; }
+  #sheet button { border:0; border-radius:999px; padding:17px 10px; font-size:18px; font-weight:700;
+    cursor:pointer; width:100%; }
   #btn-continue { background:#ff5733; color:#fff; }
-  #say { position:fixed; left:14px; right:14px; bottom:18px; z-index:30; display:none;
-    background:rgba(22,50,79,.92); color:#fff; font-size:16px; font-weight:600;
-    padding:13px 16px; border-radius:16px; text-align:center; line-height:1.35; }
   #btn-practice { background:#eef4fb; color:#16324f; }
+
+  /* guide bubble shown during the lesson (top, so the lesson's own buttons stay free) */
+  #guide { position:fixed; left:10px; right:10px; top:calc(10px + env(safe-area-inset-top)); z-index:30;
+    display:none; align-items:center; gap:10px; padding:10px 12px;
+    background:rgba(22,50,79,.94); color:#fff; border-radius:18px;
+    box-shadow:0 8px 24px rgba(22,50,79,.3); }
+  #guide .txt { flex:1; font-size:15px; font-weight:600; line-height:1.35; }
+  #guide .x { border:0; background:rgba(255,255,255,.16); color:#fff; border-radius:999px;
+    width:30px; height:30px; font-size:16px; cursor:pointer; flex:none; }
+  #guide { cursor:pointer; }
+  #guide.mini { right:auto; padding:4px; border-radius:999px; background:rgba(22,50,79,.55); }
+  #guide.mini .txt, #guide.mini .x { display:none; }
+  #guide.muted .face { filter:grayscale(1); opacity:.7; }
+
+  /* fallback: a real tap to start the audio when the browser wants one */
+  #tap-play { position:fixed; left:50%; bottom:calc(40px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+    z-index:31; display:none; border:0; border-radius:999px; padding:18px 30px;
+    background:#ff5733; color:#fff; font-size:19px; font-weight:800; cursor:pointer;
+    box-shadow:0 10px 26px rgba(255,87,51,.45); white-space:nowrap; }
+  #tap-play:active { transform:translateX(-50%) scale(.96); }
 </style>
 </head>
 <body>
 
-<iframe id="app" src="../" title="ChiChiLang app (test copy)"></iframe>
+<iframe id="app" class="app" src="../" title="ChiChiLang app (test copy)"></iframe>
 
-<!-- AI Study overlay tile (positioned over the real Games tile at runtime) -->
-<button type="button" id="ai-tile" aria-label="AI Study">
-  <div class="face-btn">
+<template id="face-tpl">
+  <div class="face">
     <svg viewBox="0 0 100 100" aria-hidden="true">
       <path d="M21 60 A31 31 0 0 1 79 60" fill="none" stroke="#079fa0" stroke-width="7" stroke-linecap="round"/>
       <circle cx="50" cy="57" r="26" fill="#fff4e6"/>
@@ -58,297 +78,390 @@
       <rect x="75" y="53" width="11" height="21" rx="5.5" fill="#079fa0"/>
     </svg>
   </div>
-  <div class="lbl">AI Study</div>
-</button>
+</template>
 
-<!-- Guide choices -->
-<div id="say" role="status"></div>
+<button type="button" id="ai-tile" aria-label="AI Study"><span class="lbl">AI Study</span></button>
 
-<div id="choices">
-  <div class="q">Shall we continue your lesson, or practice something else?</div>
-  <button id="btn-continue">Continue my lesson</button>
-  <button id="btn-practice">Practice</button>
+<div id="dim"></div>
+<div id="sheet" role="dialog" aria-label="AI Study guide">
+  <div class="head"><span class="q">Shall we continue your lesson, or practice something else?</span></div>
+  <button type="button" id="btn-continue">Continue my lesson</button>
+  <button type="button" id="btn-practice">Practice</button>
 </div>
+
+<div id="guide" role="status" aria-live="polite">
+  <span class="txt"></span>
+  <button type="button" class="x" aria-label="Hide guide">✕</button>
+</div>
+<button type="button" id="tap-play">▶ Tap to listen</button>
 
 <script>
 (function () {
-  var frame   = document.getElementById('app');
-  var tile    = document.getElementById('ai-tile');
-  var choices = document.getElementById('choices');
-  window.__aiTest = { stage: 'boot' };
+  'use strict';
+  var T = window.__aiTest = { stage: 'boot', log: [] };
+  function log(m) { T.log.push(Math.round(performance.now()) + ' ' + m); if (T.log.length > 60) T.log.shift(); }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var mainFrame = $('app'), tile = $('ai-tile'), dim = $('dim'), sheet = $('sheet');
+  var guide = $('guide'), guideTxt = guide.querySelector('.txt'), tapPlay = $('tap-play');
+  var faceTpl = $('face-tpl');
+  tile.insertBefore(faceTpl.content.cloneNode(true), tile.firstChild);
+  sheet.querySelector('.head').insertBefore(faceTpl.content.cloneNode(true), sheet.querySelector('.q'));
+  guide.insertBefore(faceTpl.content.cloneNode(true), guideTxt);
 
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-  function fdoc() { try { return frame.contentDocument; } catch (e) { return null; } }
+  function win(f) { try { return f.contentWindow; } catch (e) { return null; } }
+  function doc(f) { try { return f.contentDocument; } catch (e) { return null; } }
+  function href(f) { try { return f.contentWindow.location.href; } catch (e) { return ''; } }
   function vis(el) { return !!el && el.getClientRects().length > 0; }
   function area(el) { var r = el.getBoundingClientRect(); return r.width * r.height; }
-  function exactEls(doc, txt) {
-    return Array.prototype.slice.call(
-      doc.querySelectorAll('button, a, [role="button"], div, span')
-    ).filter(function (e) { return vis(e) && e.textContent.trim() === txt; });
+  function $$(d, sel) { return Array.prototype.slice.call(d.querySelectorAll(sel)); }
+  function exactEls(d, txt) {
+    return $$(d, 'button, a, [role="button"], div, span')
+      .filter(function (e) { return vis(e) && e.textContent.trim() === txt; });
   }
-  function waitFor(fn, timeout, step) {
-    timeout = timeout || 30000; step = step || 350;
-    var t0 = Date.now();
-    return (async function () {
-      while (Date.now() - t0 < timeout) {
-        try { var v = fn(); if (v) return v; } catch (e) {}
-        await sleep(step);
-      }
-      return null;
-    })();
+  async function waitFor(fn, timeout, step) {
+    var t0 = Date.now(); timeout = timeout || 30000; step = step || 250;
+    while (Date.now() - t0 < timeout) {
+      try { var v = fn(); if (v) return v; } catch (e) {}
+      await sleep(step);
+    }
+    return null;
   }
 
-  /* ---------- speech (best effort; unverifiable headless) ---------- */
-  var sayEl = document.getElementById('say');
-  function showSay(text) { sayEl.textContent = text; sayEl.style.display = 'block'; }
+  /* ---------------- voice: speech out only, never the microphone ---------------- */
+  var muted = false, miniTimer = null, lastLine = '';
+  function show(text) {
+    lastLine = text;
+    guideTxt.textContent = text; guide.style.display = 'flex'; guide.classList.remove('mini');
+    clearTimeout(miniTimer);
+    /* during the lesson, shrink to just the face so the lesson's header stays usable */
+    if (mode === 'lesson') miniTimer = setTimeout(function () { guide.classList.add('mini'); }, 7000);
+  }
   function speak(text) {
-    showSay(text);
+    if (muted) return;
     try {
       if (!('speechSynthesis' in window)) return;
-      var doSpeak = function () {
-        try {
-          var u = new SpeechSynthesisUtterance(text);
-          u.lang = 'en-US';
-          speechSynthesis.cancel();
-          speechSynthesis.speak(u);
-        } catch (e) {}
-      };
-      if (speechSynthesis.getVoices && speechSynthesis.getVoices().length === 0 &&
-          'onvoiceschanged' in speechSynthesis) {
-        var done = false;
-        speechSynthesis.onvoiceschanged = function () { if (!done) { done = true; doSpeak(); } };
-        doSpeak();
-        setTimeout(function () { if (!done) { done = true; doSpeak(); } }, 600);
-      } else doSpeak();
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 1;
+      speechSynthesis.speak(u);
     } catch (e) {}
   }
-  function startListening() {
-    try {
-      var SR = window.webkitSpeechRecognition || window.SpeechRecognition;
-      if (!SR) return;
-      var rec = new SR();
-      rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
-      rec.onresult = function (e) {
-        var t = (e.results[0][0].transcript || '').toLowerCase();
-        if (t.indexOf('continue') >= 0) continueLesson();
-        else if (t.indexOf('practice') >= 0) practice();
-      };
-      rec.onerror = function () {};
-      rec.start();
-      window.__aiTest.recognition = 'started';
-    } catch (e) {}
-  }
+  function stopSpeech() { try { speechSynthesis.cancel(); } catch (e) {} }
+  /* ✕ = go quiet and shrink to the face; tapping the face brings the last line back (and un-mutes) */
+  guide.querySelector('.x').addEventListener('click', function (e) {
+    e.stopPropagation(); muted = true; stopSpeech();
+    guide.classList.add('mini', 'muted'); clearTimeout(miniTimer);
+  });
+  guide.addEventListener('click', function () {
+    if (!guide.classList.contains('mini')) return;
+    muted = false; guide.classList.remove('muted');
+    show(lastLine); speak(lastLine);
+  });
 
-  /* ---------- overlay placement over the real Games tile ---------- */
-  function findGamesTile(doc) {
-    var els = exactEls(doc, 'Games');
+  /* ---------------- AI Study tile over the real Games tile ---------------- */
+  var mode = 'home'; /* home | asking | lesson | practice */
+  function findGamesTile(d) {
+    var els = exactEls(d, 'Games');
     if (!els.length) return null;
     els.sort(function (a, b) { return area(b) - area(a); });
-    return els[0]; /* largest exact-text match = the tile itself */
+    return els[0];
   }
-  var lastRect = '', missCount = 0;
-  function placeOverlay() {
-    var d = fdoc(); if (!d) return false;
+  var lastKey = '', miss = 0;
+  function placeTile() {
+    var d = doc(mainFrame); if (!d) return false;
     var g = findGamesTile(d); if (!g) return false;
     var r = g.getBoundingClientRect();
     if (r.width < 40 || r.height < 30) return false;
-    var fr = frame.getBoundingClientRect();
-    var left = fr.left + r.left, top = fr.top + r.top;
-    var key = [Math.round(left), Math.round(top), Math.round(r.width), Math.round(r.height)].join(',');
-    if (key !== lastRect) {
-      lastRect = key;
-      tile.style.left = left + 'px';
-      tile.style.top = top + 'px';
-      tile.style.width = r.width + 'px';
-      tile.style.height = r.height + 'px';
+    var key = [r.left, r.top, r.width, r.height].map(Math.round).join(',');
+    if (key !== lastKey) {
+      lastKey = key;
+      tile.style.left = r.left + 'px'; tile.style.top = r.top + 'px';
+      tile.style.width = r.width + 'px'; tile.style.height = r.height + 'px';
     }
-    if (tile.style.display !== 'flex') tile.style.display = 'flex';
-    window.__aiTest.gamesRect = { x: left, y: top, width: r.width, height: r.height };
+    tile.style.display = 'flex';
+    T.gamesRect = { x: r.left, y: r.top, width: r.width, height: r.height };
     return true;
   }
+  setInterval(function () {
+    if (mode === 'asking') return; /* keep the tile where it is while the sheet is open */
+    if (mode !== 'home' && mode !== 'practice') { tile.style.display = 'none'; return; }
+    if (placeTile()) { miss = 0; if (mode === 'home') T.stage = 'home'; }
+    else if (++miss >= 3) tile.style.display = 'none';
+  }, 500);
 
-  /* ---------- overlay watcher: show the tile whenever Home is up ----------
-     The overlay is NOT gated on the guest flow: signed-in users land on Home
-     directly, and other UI languages never match the English flow texts. */
-  var continued = false;
-  function watchHome() {
-    setInterval(function () {
-      if (continued) return;
-      if (placeOverlay()) { missCount = 0; window.__aiTest.stage = 'home'; }
-      else if (++missCount >= 3 && tile.style.display !== 'none') tile.style.display = 'none';
-    }, 700);
-  }
-
-  /* ---------- guest flow inside the iframe (best effort only) ---------- */
-  async function guestFlow() {
-    window.__aiTest.stage = 'guest';
-    var el = await waitFor(function () {
-      var d = fdoc(); return d && exactEls(d, 'I already know my level')[0];
-    }, 60000);
-    if (!el) { window.__aiTest.note = 'no guest landing (signed in or other language)'; return; }
+  /* ---------------- first visit: pick A1 so Home appears (test convenience) ---------------- */
+  (async function guestFlow() {
+    var el = await waitFor(function () { var d = doc(mainFrame); return d && exactEls(d, 'I already know my level')[0]; }, 45000, 400);
+    if (!el) { log('no guest landing'); return; }
     el.click();
-    await sleep(1200);
-
+    el = await waitFor(function () { var d = doc(mainFrame); return d && exactEls(d, 'A1')[0]; }, 20000);
+    if (!el) { log('A1 not found'); return; }
+    el.click();
     el = await waitFor(function () {
-      var d = fdoc(); return d && exactEls(d, 'A1')[0];
+      var d = doc(mainFrame); if (!d) return null;
+      return $$(d, 'button').filter(function (b) { return vis(b) && /Start at/.test(b.textContent); })[0];
     }, 20000);
-    if (!el) { window.__aiTest.note = 'A1 not found'; return; }
-    el.click();
-    await sleep(1200);
+    if (el) { el.click(); log('guest flow done'); }
+  })();
 
-    el = await waitFor(function () {
-      var d = fdoc(); if (!d) return null;
-      return Array.prototype.slice.call(d.querySelectorAll('button'))
-        .filter(function (b) { return vis(b) && /Start at/.test(b.textContent); })[0] || null;
-    }, 20000);
-    if (!el) { window.__aiTest.note = 'Start button not found'; return; }
-    el.click();
-    window.__aiTest.stage = 'to-home';
-  }
+  /* ---------------- lesson preload ----------------
+     When the guide asks its question, a hidden copy of Home is opened and its own
+     "Continue" is pressed, so the app itself decides which lesson is next. By the time
+     she taps "Continue my lesson" the lesson is usually ready, and the audio can start
+     inside her tap (browsers only allow sound from a real tap). */
+  var pre = null, preReady = null, lessonFrame = null;
 
-  /* ---------- guide flow ---------- */
-  var lastTileTap = 0;
-  function openGuide() {
-    var now = Date.now();
-    if (now - lastTileTap < 700) return;
-    lastTileTap = now;
-    window.__aiTest.stage = 'guide';
-    choices.style.display = 'flex';
-    showSay('Hi! Shall we continue your lesson, or practice something else?');
-    try { speak('Hi! Shall we continue your lesson, or practice something else?'); } catch (e) {}
-    /* no speech recognition: it made iOS demand microphone access (her complaint) */
-  }
-  tile.addEventListener('click', openGuide);
-  tile.addEventListener('touchend', function (e) { e.preventDefault(); openGuide(); }, { passive: false });
-
-  async function continueLesson() {
-    if (continued) return; continued = true;
-    window.__aiTest.stage = 'continue';
-    speak('Great — opening your lesson. Listen to this first.');
-    choices.style.display = 'none';
-    tile.style.display = 'none';
-
-    var btn = await waitFor(function () {
-      var d = fdoc(); if (!d) return null;
-      var bs = Array.prototype.slice.call(d.querySelectorAll('button'))
-        .filter(function (b) { return vis(b) && /Continue/.test(b.textContent); });
-      if (!bs.length) return null;
-      bs.sort(function (a, b) { return area(b) - area(a); });
-      return bs[0];
-    }, 15000);
-    if (!btn) { window.__aiTest.error = 'Continue button not found'; return; }
-    btn.click();
-    window.__aiTest.stage = 'opening-lesson';
-    showSay('Opening your lesson…');
-
-    /* advance past the lesson cover (Start lesson / Continue) to reach Listening.
-       The click is retried until the active screen actually changes: an early
-       click can land before the lesson's own JS has wired the button. */
-    var advanced = false;
-    (async function () {})(); /* noop to keep structure clear */
-    var advT0 = Date.now();
-    while (Date.now() - advT0 < 25000 && !advanced) {
-      var d2 = fdoc();
-      if (d2) {
-        var href2 = '';
-        try { href2 = frame.contentWindow.location.href; } catch (e) {}
-        if (/lesson/.test(href2)) {
-          var scrs = Array.prototype.slice.call(d2.querySelectorAll('.scr'));
-          var onIdx = -1;
-          for (var i = 0; i < scrs.length; i++) if (scrs[i].classList.contains('on')) { onIdx = i; break; }
-          if (onIdx > 0) { advanced = true; break; }
-          if (onIdx === 0) {
-            var cbs = Array.prototype.slice.call(scrs[0].querySelectorAll('button'))
-              .filter(function (b) { return vis(b) && /Start lesson|Start|Continue|Next/.test(b.textContent); });
-            cbs.sort(function (a, b) { return area(b) - area(a); });
-            if (cbs.length) {
-              cbs[0].click();
-              await sleep(1000);
-              var scrs2 = Array.prototype.slice.call(d2.querySelectorAll('.scr'));
-              for (var j = 0; j < scrs2.length; j++) if (scrs2[j].classList.contains('on') && j > 0) { advanced = true; break; }
-            } else await sleep(500);
-          } else await sleep(500);
-        } else await sleep(400);
-      } else await sleep(400);
-    }
-    window.__aiTest.advanced = advanced;
-    if (advanced) window.__aiTest.stage = 'in-lesson';
-
-    var ctrl = await waitFor(function () {
-      var d = fdoc(); if (!d) return null;
-      var href = '';
-      try { href = frame.contentWindow.location.href; } catch (e) {}
-      if (!/lesson/.test(href)) return null;
-      var pb = d.querySelector('.scr.on .pbtn') || d.querySelector('.pbtn');
-      if (pb && vis(pb)) return { play: pb };
-      var audio = d.querySelector('audio');
-      if (audio) return { audio: audio };
-      var play = Array.prototype.slice.call(d.querySelectorAll('button, [role="button"], a'))
-        .filter(function (e) {
-          return vis(e) && (/play/i.test(e.getAttribute('aria-label') || '') ||
-                            /play/i.test(e.textContent) ||
-                            /play/i.test(String(e.className)));
-        })[0];
-      return play ? { play: play } : null;
-    }, 40000);
-    if (!ctrl) { window.__aiTest.stage = 'lesson-noplay'; window.__aiTest.error = 'no audio/play control found'; return; }
+  /* A framed lesson switches to the app's desktop-embed layout (html.emb), which breaks
+     its phone scaling. On a phone the app opens lessons full-page, so drop it here. */
+  function unembed(f) {
     try {
-      if (ctrl.audio) { var p = ctrl.audio.play(); if (p && p.catch) p.catch(function () {}); }
-      else ctrl.play.click();
+      var d = doc(f), w = win(f);
+      if (w.innerWidth > 600 || !d.documentElement.classList.contains('emb')) return;
+      d.documentElement.classList.toggle('emb', false);
+      w.dispatchEvent(new Event('resize'));
     } catch (e) {}
-    window.__aiTest.stage = 'lesson-starting';
-
-    /* verify playback really started (the player flips its icon to pause and
-       the clock starts moving). A programmatic click is not a user gesture,
-       so the browser may block autoplay — then ask her to tap play herself. */
-    var started = await waitFor(function () {
-      var d = fdoc(); if (!d) return null;
-      var pb = d.querySelector('.scr.on .pbtn') || d.querySelector('.pbtn');
-      if (!pb) return null;
-      var path = pb.querySelector('path');
-      var dd = path ? (path.getAttribute('d') || '') : '';
-      var t = d.querySelector('.scr.on .ptime') || d.querySelector('.ptime');
-      var clockMoved = t && t.textContent && t.textContent !== '0:00';
-      return (!/M8 5\.5v13/.test(dd) || clockMoved) ? true : null;
-    }, 4000, 400);
-    var dNow = fdoc();
-    if (started) {
-      window.__aiTest.stage = 'lesson-playing';
-      speak('Listen to this.');
-    } else if (dNow && dNow.querySelector('.pbtn')) {
-      window.__aiTest.stage = 'lesson-tap-play';
-      speak('Almost there — tap the big blue play button to start the listening.');
-    } else {
-      window.__aiTest.stage = 'lesson-open';
-      showSay('Your lesson is open.');
-    }
+  }
+  function lessonApi(f) {
+    var w = win(f);
+    if (!w || !/\/lesson-[^\/]+/.test(href(f))) return null;
+    unembed(f);
+    if (typeof w.go !== 'function' || typeof w.toggleAudio !== 'function' || !w.S || !w.S.length) return null;
+    if (doc(f).readyState !== 'complete') return null;
+    return w;
+  }
+  function continueBtn(d) {
+    var bs = $$(d, 'button').filter(function (b) { return vis(b) && /^\s*Continue/.test(b.textContent.trim()); });
+    bs.sort(function (a, b) { return area(b) - area(a); });
+    return bs[0] || null;
   }
 
-  function practice() {
-    speak('Okay — tap anything on the screen to practice.');
-    choices.style.display = 'none';
-    window.__aiTest.stage = 'practice';
+  function startPreload() {
+    if (pre) return;
+    pre = document.createElement('iframe');
+    pre.className = 'app behind';
+    pre.title = 'Your lesson';
+    pre.src = '../';
+    document.body.insertBefore(pre, mainFrame.nextSibling);
+    T.preload = 'home';
+    preReady = (async function () {
+      var btn = await waitFor(function () { var d = doc(pre); return d && continueBtn(d); }, 25000);
+      if (!btn) { T.preload = 'no-continue'; return null; }
+      btn.click();
+      T.preload = 'opening';
+      var w = await waitFor(function () { return lessonApi(pre); }, 25000, 150);
+      if (!w) { T.preload = 'no-lesson'; return null; }
+      /* the lesson sends fresh learners back to its cover ~250 ms after load; let that settle */
+      await sleep(400);
+      T.preload = 'ready';
+      log('preload ready ' + href(pre));
+      return w;
+    })();
+  }
+  function dropPreload() {
+    if (pre && pre !== lessonFrame) pre.remove();
+    pre = null; preReady = null; T.preload = null;
   }
 
-  var lastBtnTap = 0;
-  function guardBtn(fn) {
+  /* ---------------- guide question ---------------- */
+  var lastTap = 0;
+  function debounced(fn) {
     return function (e) {
-      if (e && e.cancelable) e.preventDefault();
-      var now = Date.now();
-      if (now - lastBtnTap < 700) return;
-      lastBtnTap = now;
-      fn();
+      var now = Date.now(); if (now - lastTap < 500) return; lastTap = now; fn(e);
     };
   }
-  var onContinue = guardBtn(continueLesson);
-  var onPractice = guardBtn(practice);
-  document.getElementById('btn-continue').addEventListener('click', onContinue);
-  document.getElementById('btn-continue').addEventListener('touchend', onContinue, { passive: false });
-  document.getElementById('btn-practice').addEventListener('click', onPractice);
-  document.getElementById('btn-practice').addEventListener('touchend', onPractice, { passive: false });
+  tile.addEventListener('click', debounced(function () {
+    if (mode !== 'home' && mode !== 'practice') return;
+    mode = 'asking'; T.stage = 'guide';
+    guide.style.display = 'none';
+    dim.style.display = 'block';
+    sheet.style.display = 'flex';
+    speak('Hi! Shall we continue your lesson, or practice something else?');
+    startPreload();
+  }));
+  dim.addEventListener('click', function () { closeSheet(); dropPreload(); mode = 'home'; stopSpeech(); });
+  function closeSheet() { sheet.style.display = 'none'; dim.style.display = 'none'; }
 
-  guestFlow();
-  watchHome();
+  $('btn-practice').addEventListener('click', debounced(function () {
+    closeSheet(); dropPreload();
+    mode = 'practice'; T.stage = 'practice';
+    show('Okay! Pick anything on the screen to practice — I\'m here when you want your lesson.');
+    speak('Okay! Pick anything on the screen to practice.');
+    setTimeout(function () { if (mode === 'practice') guide.style.display = 'none'; }, 6000);
+  }));
+
+  $('btn-continue').addEventListener('click', debounced(function () {
+    closeSheet();
+    mode = 'lesson'; T.stage = 'opening-lesson';
+    stopSpeech();
+    var w = pre && lessonApi(pre);
+    if (w && T.preload === 'ready') {
+      /* ready: swap it in and start the audio right here, inside her tap */
+      enterLesson(pre);
+      var played = openListening(w);
+      afterStart(w, played);
+    } else {
+      show('Opening your lesson…');
+      startPreload();
+      preReady.then(function (w2) {
+        if (mode !== 'lesson') return;
+        if (!w2) { failOpen(); return; }
+        enterLesson(pre);
+        var played = openListening(w2); /* not inside a tap: may be blocked, checked below */
+        afterStart(w2, played);
+      });
+    }
+  }));
+
+  function failOpen() {
+    T.stage = 'lesson-failed';
+    show('Sorry, I couldn\'t open your lesson. Tap Continue on the Home screen.');
+    speak('Sorry, I couldn\'t open your lesson. Tap Continue on the Home screen.');
+    dropPreload(); mode = 'home';
+  }
+
+  function enterLesson(f) {
+    lessonFrame = f;
+    f.classList.remove('behind');
+    f.style.zIndex = '5';
+    mainFrame.style.visibility = 'hidden';
+    T.lessonUrl = href(f);
+    watchLesson(f);
+  }
+
+  /* Move past the cover to the first screen and press play. Returns true if play was called. */
+  function openListening(w) {
+    var cur = curIndex(w);
+    if (cur <= 0) w.go(1);          /* new lesson: cover → Step 1 · Listening */
+    cur = curIndex(w);
+    T.screen = cur;
+    if (!hasPlayer(w)) return false;
+    var au = w.au;
+    if (au && !au.paused) return true;
+    w.toggleAudio();
+    return true;
+  }
+  function curIndex(w) {
+    for (var k = 0; k < w.S.length; k++) if (w.S[k].classList.contains('on')) return k;
+    return typeof w.i === 'number' ? w.i : -1;
+  }
+  function hasPlayer(w) {
+    var k = curIndex(w);
+    return !!(w.AUD && w.AUD[k] && w.S[k] && w.S[k].querySelector('.pl .pbtn'));
+  }
+
+  /* After asking for playback, check it really started; if the browser blocked it,
+     show one big button so her own tap starts it. */
+  function afterStart(w, called) {
+    if (!called) { T.stage = 'in-lesson'; guideStep(w, true); return; }
+    waitFor(function () { return w.au && !w.au.paused && w.au.currentTime > 0; }, 3500, 200).then(function (ok) {
+      if (ok) {
+        T.stage = 'lesson-playing';
+        show(stepInfo(w).listenLine);
+        log('playing ' + w.au.src);
+      } else {
+        T.stage = 'lesson-tap-play';
+        show('Your lesson is open. Tap the button to start listening.');
+        speak('Your lesson is open. Tap the button to start listening.');
+        tapPlay.style.display = 'block';
+      }
+    });
+  }
+  tapPlay.addEventListener('click', function () {
+    tapPlay.style.display = 'none';
+    var w = lessonFrame && lessonApi(lessonFrame);
+    if (!w) return;
+    stopSpeech();
+    if (!hasPlayer(w) && curIndex(w) <= 0) w.go(1);
+    if (hasPlayer(w) && w.au.paused) w.toggleAudio();
+    afterStart(w, true);
+  });
+
+  /* ---------------- step-by-step guidance ---------------- */
+  var LINES = {
+    LISTENING:  { first: 'Listen to this. Then tap the words you hear.', ended: 'Nice! Tap the words you heard, or play it again. Then tap Continue.' },
+    TRANSCRIPT: { first: 'Now listen again, and read along with the text.', ended: 'Good. When you\'re ready, tap Continue.' },
+    FLASHCARDS: { first: 'Flashcards. Tap a card to see the meaning, then go to the next one.' },
+    GRAMMAR:    { first: 'A little grammar. Read the card, then tap Continue.' },
+    READING:    { first: 'Reading time. Read the text — you can play it too.', ended: 'Well done. Tap Continue when you\'re ready.' },
+    SPEAKING:   { first: 'Your turn to speak. Hold the microphone and say it out loud.' },
+    WRITING:    { first: 'Last step: write a few sentences. Take your time.' },
+    PRACTICE:   { first: 'A quick practice. Choose your answer, then check it.' },
+    DONE:       { first: 'Bravo! You finished the lesson.' }
+  };
+  function stepInfo(w) {
+    var k = curIndex(w), sc = w.S[k];
+    var txt = sc ? sc.textContent : '';
+    var m = txt.match(/STEP\s*(\d+)\s*·\s*([A-Z]+)/);
+    var kind = m ? m[2] : (k === 0 ? 'COVER' : (k === w.S.length - 1 ? 'DONE' : (/Grammar/i.test(txt) ? 'GRAMMAR' : 'PRACTICE')));
+    var L = LINES[kind] || { first: 'Follow the steps on the screen.' };
+    return {
+      index: k, kind: kind, step: m ? +m[1] : null,
+      line: L.first, endedLine: (L.ended || 'Tap Continue when you\'re ready.').replace('Continue', mainButton(sc)),
+      listenLine: (m ? 'Step ' + m[1] + ' · ' : '') + (L.first || 'Listen to this.')
+    };
+  }
+  /* the label of the big button on the current screen (Check, Continue, Next…) */
+  function mainButton(sc) {
+    if (!sc) return 'Continue';
+    var bs = $$(sc, 'button').filter(function (b) {
+      var t = b.textContent.trim(); return vis(b) && t.length > 1 && t.length < 24;
+    });
+    bs.sort(function (a, b) { return area(b) - area(a); });
+    return bs.length ? bs[0].textContent.trim() : 'Continue';
+  }
+  var watchTimer = null, lastIdx = -1, endedHooked = null;
+  function guideStep(w, force) {
+    var info = stepInfo(w);
+    T.screen = info.index; T.step = info.kind; T.stage = 'in-lesson';
+    if (info.kind === 'COVER') { show('Tap Start lesson when you\'re ready.'); return; }
+    var text = (info.step ? 'Step ' + info.step + ' · ' : '') + info.line;
+    show(text);
+    /* don't talk over the lesson's own audio */
+    if (!(w.au && !w.au.paused)) speak(info.line);
+    if (info.kind === 'DONE') setTimeout(function () { if (lessonFrame) guide.style.display = 'none'; }, 5000);
+  }
+  function watchLesson(f) {
+    clearInterval(watchTimer);
+    lastIdx = -1;
+    watchTimer = setInterval(function () {
+      var w = lessonApi(f);
+      if (!w) return;
+      if (endedHooked !== w.au && w.au) {
+        endedHooked = w.au;
+        w.au.addEventListener('ended', function () {
+          if (lessonFrame !== f) return;
+          var info = stepInfo(w);
+          show(info.endedLine); speak(info.endedLine);
+        });
+      }
+      var k = curIndex(w);
+      if (k !== lastIdx) {
+        var first = lastIdx === -1;
+        lastIdx = k;
+        if (!first) { tapPlay.style.display = 'none'; guideStep(w); }
+      }
+    }, 300);
+  }
+
+  /* lesson closed from inside (its exit / back button posts "v4close") */
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || e.data !== 'v4close') return;
+    log('v4close');
+    backHome();
+  });
+  function backHome() {
+    clearInterval(watchTimer); stopSpeech();
+    if (lessonFrame) { lessonFrame.remove(); lessonFrame = null; }
+    if (pre) { pre.remove(); pre = null; preReady = null; }
+    T.preload = null;
+    tapPlay.style.display = 'none'; guide.style.display = 'none';
+    mainFrame.style.visibility = '';
+    try { mainFrame.contentWindow.location.reload(); } catch (e) { mainFrame.src = '../'; }
+    mode = 'home'; T.stage = 'home';
+  }
+  T.backHome = backHome;
 })();
 </script>
 </body>
