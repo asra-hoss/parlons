@@ -594,6 +594,8 @@ button:has(img[src*="chichilang-mark-20261123"]),span:has(>img[data-profile-fram
 </style>
 <style id="chichilang-bd-fit">.bd-head{padding-top:calc(env(safe-area-inset-top) + 34px)!important}.bd-prize{margin-top:0!important}</style>
 <style id="chichilang-home-fit">.nx-homeroot>div{padding-top:calc(env(safe-area-inset-top,0px) + 16px)!important}</style>
+<style id="chichilang-home-noscroll">@media (max-width:899px){html.cl-home-lock,html.cl-home-lock body{height:100%;overflow:hidden!important;overscroll-behavior:none!important}html.cl-home-lock .nx-homeroot{position:fixed!important;inset:0!important;height:auto!important;max-height:none!important}}</style>
+<script id="chichilang-home-noscroll-js">(function(){function on(){var h=document.querySelector('.nx-homeroot');document.documentElement.classList.toggle('cl-home-lock',!!h);}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){on();});}new MutationObserver(on).observe(document.documentElement,{childList:true,subtree:true});setInterval(on,1500);on();})();</script>
 </head>
   <body>
     <div
