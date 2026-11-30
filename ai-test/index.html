@@ -3,12 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>AI Study — TEST (standalone)</title>
+<title>AI Study — TEST (voice teacher)</title>
 <style>
   html, body { margin:0; padding:0; height:100%; background:#c9dffc; overflow:hidden;
     font-family:-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
   iframe.app { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; background:#f6f3ff; }
-  /* the preloaded lesson waits underneath, invisible and untouchable */
   iframe.app.behind { opacity:0; pointer-events:none; z-index:-1; }
   button { font-family:inherit; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 
@@ -25,34 +24,30 @@
   .face svg { width:32px; height:32px; display:block; }
   #ai-tile .lbl { font-size:12.5px; font-weight:800; color:#22316e; line-height:1; }
 
-  /* dim layer behind the question sheet */
-  #dim { position:fixed; inset:0; z-index:15; display:none; background:rgba(22,50,79,.28); }
-
-  /* guide question sheet */
+  /* connecting sheet (shown only while the voice session starts) */
   #sheet { position:fixed; left:0; right:0; bottom:0; z-index:20; display:none;
-    flex-direction:column; gap:12px; padding:20px 18px calc(24px + env(safe-area-inset-bottom));
+    flex-direction:column; align-items:center; gap:14px; padding:26px 18px calc(26px + env(safe-area-inset-bottom));
     background:#ffffff; border-radius:26px 26px 0 0; box-shadow:0 -8px 30px rgba(30,58,95,.25); }
-  #sheet .head { display:flex; align-items:center; gap:12px; margin-bottom:4px; }
-  #sheet .q { font-size:17px; font-weight:700; color:#16324f; line-height:1.3; }
-  #sheet button { border:0; border-radius:999px; padding:17px 10px; font-size:18px; font-weight:700;
-    cursor:pointer; width:100%; }
-  #btn-continue { background:#ff5733; color:#fff; }
-  #btn-practice { background:#eef4fb; color:#16324f; }
+  #sheet .face { width:74px; height:74px; }
+  #sheet .face svg { width:62px; height:62px; }
+  #sheet .st { font-size:16px; font-weight:700; color:#16324f; text-align:center; line-height:1.35; }
+  #sheet .sub { font-size:13.5px; color:#5a6b84; text-align:center; line-height:1.4; }
+  #btn-cancel { border:0; border-radius:999px; padding:13px 34px; font-size:16px; font-weight:700;
+    background:#eef4fb; color:#16324f; cursor:pointer; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(255,87,51,.45), inset 0 0 0 2px #fff; }
+    100% { box-shadow:0 0 0 20px rgba(255,87,51,0), inset 0 0 0 2px #fff; } }
+  .live-face { animation:pulse 1.6s ease-out infinite; }
 
-  /* guide bubble shown during the lesson (top, so the lesson's own buttons stay free) */
+  /* teacher bar during the session: caption of the teacher's line + End */
   #guide { position:fixed; left:10px; right:10px; top:calc(10px + env(safe-area-inset-top)); z-index:30;
     display:none; align-items:center; gap:10px; padding:10px 12px;
     background:rgba(22,50,79,.94); color:#fff; border-radius:18px;
     box-shadow:0 8px 24px rgba(22,50,79,.3); }
   #guide .txt { flex:1; font-size:15px; font-weight:600; line-height:1.35; }
-  #guide .x { border:0; background:rgba(255,255,255,.16); color:#fff; border-radius:999px;
-    width:30px; height:30px; font-size:16px; cursor:pointer; flex:none; }
-  #guide { cursor:pointer; }
-  #guide.mini { right:auto; padding:4px; border-radius:999px; background:rgba(22,50,79,.55); }
-  #guide.mini .txt, #guide.mini .x { display:none; }
-  #guide.muted .face { filter:grayscale(1); opacity:.7; }
+  #guide .end { border:0; background:#ff5733; color:#fff; border-radius:999px;
+    padding:8px 14px; font-size:14px; font-weight:800; cursor:pointer; flex:none; }
 
-  /* fallback: a real tap to start the audio when the browser wants one */
+  /* fallback: one real tap to start the lesson audio if the browser blocked it */
   #tap-play { position:fixed; left:50%; bottom:calc(40px + env(safe-area-inset-bottom)); transform:translateX(-50%);
     z-index:31; display:none; border:0; border-radius:999px; padding:18px 30px;
     background:#ff5733; color:#fff; font-size:19px; font-weight:800; cursor:pointer;
@@ -82,32 +77,36 @@
 
 <button type="button" id="ai-tile" aria-label="AI Study"><span class="lbl">AI Study</span></button>
 
-<div id="dim"></div>
-<div id="sheet" role="dialog" aria-label="AI Study guide">
-  <div class="head"><span class="q">Shall we continue your lesson, or practice something else?</span></div>
-  <button type="button" id="btn-continue">Continue my lesson</button>
-  <button type="button" id="btn-practice">Practice</button>
+<div id="sheet" role="dialog" aria-label="AI Study voice teacher">
+  <span id="sheet-face"></span>
+  <div class="st" id="sheet-status">Connecting to your teacher…</div>
+  <div class="sub" id="sheet-sub">One moment — then just talk. No tapping needed.</div>
+  <button type="button" id="btn-cancel">Cancel</button>
 </div>
 
 <div id="guide" role="status" aria-live="polite">
   <span class="txt"></span>
-  <button type="button" class="x" aria-label="Hide guide">✕</button>
+  <button type="button" class="end">End</button>
 </div>
 <button type="button" id="tap-play">▶ Tap to listen</button>
 
 <script>
 (function () {
   'use strict';
-  var T = window.__aiTest = { stage: 'boot', log: [] };
-  function log(m) { T.log.push(Math.round(performance.now()) + ' ' + m); if (T.log.length > 60) T.log.shift(); }
+  var T = window.__aiTest = { stage: 'boot', log: [], toolCalls: [] };
+  function log(m) { T.log.push(Math.round(performance.now()) + ' ' + m); if (T.log.length > 80) T.log.shift(); }
+
+  var WORKER = 'https://elan-correction-proxy.payboxca.workers.dev';
+  var APP_TOKEN = 'elan-correction-v1';
+  var MODEL = 'gpt-realtime-mini';
 
   var $ = function (id) { return document.getElementById(id); };
-  var mainFrame = $('app'), tile = $('ai-tile'), dim = $('dim'), sheet = $('sheet');
+  var mainFrame = $('app'), tile = $('ai-tile'), sheet = $('sheet');
+  var sheetStatus = $('sheet-status'), sheetSub = $('sheet-sub'), sheetFace = $('sheet-face');
   var guide = $('guide'), guideTxt = guide.querySelector('.txt'), tapPlay = $('tap-play');
   var faceTpl = $('face-tpl');
   tile.insertBefore(faceTpl.content.cloneNode(true), tile.firstChild);
-  sheet.querySelector('.head').insertBefore(faceTpl.content.cloneNode(true), sheet.querySelector('.q'));
-  guide.insertBefore(faceTpl.content.cloneNode(true), guideTxt);
+  sheetFace.appendChild(faceTpl.content.cloneNode(true));
 
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   function win(f) { try { return f.contentWindow; } catch (e) { return null; } }
@@ -128,40 +127,10 @@
     }
     return null;
   }
+  function cleanText(s) { return (s || '').replace(/\s+/g, ' ').trim(); }
 
-  /* ---------------- voice: speech out only, never the microphone ---------------- */
-  var muted = false, miniTimer = null, lastLine = '';
-  function show(text) {
-    lastLine = text;
-    guideTxt.textContent = text; guide.style.display = 'flex'; guide.classList.remove('mini');
-    clearTimeout(miniTimer);
-    /* during the lesson, shrink to just the face so the lesson's header stays usable */
-    if (mode === 'lesson') miniTimer = setTimeout(function () { guide.classList.add('mini'); }, 7000);
-  }
-  function speak(text) {
-    if (muted) return;
-    try {
-      if (!('speechSynthesis' in window)) return;
-      speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US'; u.rate = 1;
-      speechSynthesis.speak(u);
-    } catch (e) {}
-  }
-  function stopSpeech() { try { speechSynthesis.cancel(); } catch (e) {} }
-  /* ✕ = go quiet and shrink to the face; tapping the face brings the last line back (and un-mutes) */
-  guide.querySelector('.x').addEventListener('click', function (e) {
-    e.stopPropagation(); muted = true; stopSpeech();
-    guide.classList.add('mini', 'muted'); clearTimeout(miniTimer);
-  });
-  guide.addEventListener('click', function () {
-    if (!guide.classList.contains('mini')) return;
-    muted = false; guide.classList.remove('muted');
-    show(lastLine); speak(lastLine);
-  });
-
-  /* ---------------- AI Study tile over the real Games tile ---------------- */
-  var mode = 'home'; /* home | asking | lesson | practice */
+  /* ---------------- AI Study tile over the Games tile ---------------- */
+  var mode = 'home'; /* home | voice */
   function findGamesTile(d) {
     var els = exactEls(d, 'Games');
     if (!els.length) return null;
@@ -185,9 +154,8 @@
     return true;
   }
   setInterval(function () {
-    if (mode === 'asking') return; /* keep the tile where it is while the sheet is open */
-    if (mode !== 'home' && mode !== 'practice') { tile.style.display = 'none'; return; }
-    if (placeTile()) { miss = 0; if (mode === 'home') T.stage = 'home'; }
+    if (mode !== 'home') { tile.style.display = 'none'; return; }
+    if (placeTile()) { miss = 0; T.stage = 'home'; }
     else if (++miss >= 3) tile.style.display = 'none';
   }, 500);
 
@@ -206,15 +174,9 @@
     if (el) { el.click(); log('guest flow done'); }
   })();
 
-  /* ---------------- lesson preload ----------------
-     When the guide asks its question, a hidden copy of Home is opened and its own
-     "Continue" is pressed, so the app itself decides which lesson is next. By the time
-     she taps "Continue my lesson" the lesson is usually ready, and the audio can start
-     inside her tap (browsers only allow sound from a real tap). */
+  /* ---------------- lesson plumbing (shared with the tools) ---------------- */
   var pre = null, preReady = null, lessonFrame = null;
 
-  /* A framed lesson switches to the app's desktop-embed layout (html.emb), which breaks
-     its phone scaling. On a phone the app opens lessons full-page, so drop it here. */
   function unembed(f) {
     try {
       var d = doc(f), w = win(f);
@@ -231,116 +193,15 @@
     if (doc(f).readyState !== 'complete') return null;
     return w;
   }
+  function activeFrame() { return lessonFrame || mainFrame; }
+  function activeLesson() {
+    if (lessonFrame) { var w = lessonApi(lessonFrame); if (w) return w; }
+    return lessonApi(mainFrame);
+  }
   function continueBtn(d) {
     var bs = $$(d, 'button').filter(function (b) { return vis(b) && /^\s*Continue/.test(b.textContent.trim()); });
     bs.sort(function (a, b) { return area(b) - area(a); });
     return bs[0] || null;
-  }
-
-  function startPreload() {
-    if (pre) return;
-    pre = document.createElement('iframe');
-    pre.className = 'app behind';
-    pre.title = 'Your lesson';
-    pre.src = '../';
-    document.body.insertBefore(pre, mainFrame.nextSibling);
-    T.preload = 'home';
-    preReady = (async function () {
-      var btn = await waitFor(function () { var d = doc(pre); return d && continueBtn(d); }, 25000);
-      if (!btn) { T.preload = 'no-continue'; return null; }
-      btn.click();
-      T.preload = 'opening';
-      var w = await waitFor(function () { return lessonApi(pre); }, 25000, 150);
-      if (!w) { T.preload = 'no-lesson'; return null; }
-      /* the lesson sends fresh learners back to its cover ~250 ms after load; let that settle */
-      await sleep(400);
-      T.preload = 'ready';
-      log('preload ready ' + href(pre));
-      return w;
-    })();
-  }
-  function dropPreload() {
-    if (pre && pre !== lessonFrame) pre.remove();
-    pre = null; preReady = null; T.preload = null;
-  }
-
-  /* ---------------- guide question ---------------- */
-  var lastTap = 0;
-  function debounced(fn) {
-    return function (e) {
-      var now = Date.now(); if (now - lastTap < 500) return; lastTap = now; fn(e);
-    };
-  }
-  tile.addEventListener('click', debounced(function () {
-    if (mode !== 'home' && mode !== 'practice') return;
-    mode = 'asking'; T.stage = 'guide';
-    guide.style.display = 'none';
-    dim.style.display = 'block';
-    sheet.style.display = 'flex';
-    speak('Hi! Shall we continue your lesson, or practice something else?');
-    startPreload();
-  }));
-  dim.addEventListener('click', function () { closeSheet(); dropPreload(); mode = 'home'; stopSpeech(); });
-  function closeSheet() { sheet.style.display = 'none'; dim.style.display = 'none'; }
-
-  $('btn-practice').addEventListener('click', debounced(function () {
-    closeSheet(); dropPreload();
-    mode = 'practice'; T.stage = 'practice';
-    show('Okay! Pick anything on the screen to practice — I\'m here when you want your lesson.');
-    speak('Okay! Pick anything on the screen to practice.');
-    setTimeout(function () { if (mode === 'practice') guide.style.display = 'none'; }, 6000);
-  }));
-
-  $('btn-continue').addEventListener('click', debounced(function () {
-    closeSheet();
-    mode = 'lesson'; T.stage = 'opening-lesson';
-    stopSpeech();
-    var w = pre && lessonApi(pre);
-    if (w && T.preload === 'ready') {
-      /* ready: swap it in and start the audio right here, inside her tap */
-      enterLesson(pre);
-      var played = openListening(w);
-      afterStart(w, played);
-    } else {
-      show('Opening your lesson…');
-      startPreload();
-      preReady.then(function (w2) {
-        if (mode !== 'lesson') return;
-        if (!w2) { failOpen(); return; }
-        enterLesson(pre);
-        var played = openListening(w2); /* not inside a tap: may be blocked, checked below */
-        afterStart(w2, played);
-      });
-    }
-  }));
-
-  function failOpen() {
-    T.stage = 'lesson-failed';
-    show('Sorry, I couldn\'t open your lesson. Tap Continue on the Home screen.');
-    speak('Sorry, I couldn\'t open your lesson. Tap Continue on the Home screen.');
-    dropPreload(); mode = 'home';
-  }
-
-  function enterLesson(f) {
-    lessonFrame = f;
-    f.classList.remove('behind');
-    f.style.zIndex = '5';
-    mainFrame.style.visibility = 'hidden';
-    T.lessonUrl = href(f);
-    watchLesson(f);
-  }
-
-  /* Move past the cover to the first screen and press play. Returns true if play was called. */
-  function openListening(w) {
-    var cur = curIndex(w);
-    if (cur <= 0) w.go(1);          /* new lesson: cover → Step 1 · Listening */
-    cur = curIndex(w);
-    T.screen = cur;
-    if (!hasPlayer(w)) return false;
-    var au = w.au;
-    if (au && !au.paused) return true;
-    w.toggleAudio();
-    return true;
   }
   function curIndex(w) {
     for (var k = 0; k < w.S.length; k++) if (w.S[k].classList.contains('on')) return k;
@@ -350,118 +211,286 @@
     var k = curIndex(w);
     return !!(w.AUD && w.AUD[k] && w.S[k] && w.S[k].querySelector('.pl .pbtn'));
   }
-
-  /* After asking for playback, check it really started; if the browser blocked it,
-     show one big button so her own tap starts it. */
-  function afterStart(w, called) {
-    if (!called) { T.stage = 'in-lesson'; guideStep(w, true); return; }
-    waitFor(function () { return w.au && !w.au.paused && w.au.currentTime > 0; }, 3500, 200).then(function (ok) {
-      if (ok) {
-        T.stage = 'lesson-playing';
-        show(stepInfo(w).listenLine);
-        log('playing ' + w.au.src);
-      } else {
-        T.stage = 'lesson-tap-play';
-        show('Your lesson is open. Tap the button to start listening.');
-        speak('Your lesson is open. Tap the button to start listening.');
-        tapPlay.style.display = 'block';
-      }
-    });
-  }
-  tapPlay.addEventListener('click', function () {
-    tapPlay.style.display = 'none';
-    var w = lessonFrame && lessonApi(lessonFrame);
-    if (!w) return;
-    stopSpeech();
-    if (!hasPlayer(w) && curIndex(w) <= 0) w.go(1);
-    if (hasPlayer(w) && w.au.paused) w.toggleAudio();
-    afterStart(w, true);
-  });
-
-  /* ---------------- step-by-step guidance ---------------- */
-  var LINES = {
-    LISTENING:  { first: 'Listen to this. Then tap the words you hear.', ended: 'Nice! Tap the words you heard, or play it again. Then tap Continue.' },
-    TRANSCRIPT: { first: 'Now listen again, and read along with the text.', ended: 'Good. When you\'re ready, tap Continue.' },
-    FLASHCARDS: { first: 'Flashcards. Tap a card to see the meaning, then go to the next one.' },
-    GRAMMAR:    { first: 'A little grammar. Read the card, then tap Continue.' },
-    READING:    { first: 'Reading time. Read the text — you can play it too.', ended: 'Well done. Tap Continue when you\'re ready.' },
-    SPEAKING:   { first: 'Your turn to speak. Hold the microphone and say it out loud.' },
-    WRITING:    { first: 'Last step: write a few sentences. Take your time.' },
-    PRACTICE:   { first: 'A quick practice. Choose your answer, then check it.' },
-    DONE:       { first: 'Bravo! You finished the lesson.' }
-  };
   function stepInfo(w) {
     var k = curIndex(w), sc = w.S[k];
     var txt = sc ? sc.textContent : '';
     var m = txt.match(/STEP\s*(\d+)\s*·\s*([A-Z]+)/);
     var kind = m ? m[2] : (k === 0 ? 'COVER' : (k === w.S.length - 1 ? 'DONE' : (/Grammar/i.test(txt) ? 'GRAMMAR' : 'PRACTICE')));
-    var L = LINES[kind] || { first: 'Follow the steps on the screen.' };
-    return {
-      index: k, kind: kind, step: m ? +m[1] : null,
-      line: L.first, endedLine: (L.ended || 'Tap Continue when you\'re ready.').replace('Continue', mainButton(sc)),
-      listenLine: (m ? 'Step ' + m[1] + ' · ' : '') + (L.first || 'Listen to this.')
-    };
+    return { index: k, kind: kind, step: m ? +m[1] : null };
   }
-  /* the label of the big button on the current screen (Check, Continue, Next…) */
-  function mainButton(sc) {
-    if (!sc) return 'Continue';
+  function mainButtonEl(sc) {
+    if (!sc) return null;
     var bs = $$(sc, 'button').filter(function (b) {
       var t = b.textContent.trim(); return vis(b) && t.length > 1 && t.length < 24;
     });
     bs.sort(function (a, b) { return area(b) - area(a); });
-    return bs.length ? bs[0].textContent.trim() : 'Continue';
+    return bs[0] || null;
   }
-  var watchTimer = null, lastIdx = -1, endedHooked = null;
-  function guideStep(w, force) {
-    var info = stepInfo(w);
-    T.screen = info.index; T.step = info.kind; T.stage = 'in-lesson';
-    if (info.kind === 'COVER') { show('Tap Start lesson when you\'re ready.'); return; }
-    var text = (info.step ? 'Step ' + info.step + ' · ' : '') + info.line;
-    show(text);
-    /* don't talk over the lesson's own audio */
-    if (!(w.au && !w.au.paused)) speak(info.line);
-    if (info.kind === 'DONE') setTimeout(function () { if (lessonFrame) guide.style.display = 'none'; }, 5000);
-  }
-  function watchLesson(f) {
-    clearInterval(watchTimer);
-    lastIdx = -1;
-    watchTimer = setInterval(function () {
-      var w = lessonApi(f);
-      if (!w) return;
-      if (endedHooked !== w.au && w.au) {
-        endedHooked = w.au;
-        w.au.addEventListener('ended', function () {
-          if (lessonFrame !== f) return;
-          var info = stepInfo(w);
-          show(info.endedLine); speak(info.endedLine);
-        });
-      }
-      var k = curIndex(w);
-      if (k !== lastIdx) {
-        var first = lastIdx === -1;
-        lastIdx = k;
-        if (!first) { tapPlay.style.display = 'none'; guideStep(w); }
-      }
-    }, 300);
+  function readState() {
+    var w = activeLesson();
+    if (w) {
+      var info = stepInfo(w);
+      var sc = w.S[info.index];
+      var btn = mainButtonEl(sc);
+      return {
+        screen: 'lesson',
+        lessonUrl: href(activeFrame()),
+        stepIndex: info.index, stepNumber: info.step, stepKind: info.kind,
+        audioPlaying: !!(w.au && !w.au.paused),
+        mainButton: btn ? cleanText(btn.textContent) : null,
+        visibleText: cleanText(sc ? sc.textContent : '').slice(0, 700)
+      };
+    }
+    var d = doc(mainFrame);
+    if (d) {
+      var c = continueBtn(d);
+      return { screen: 'home', continueLabel: c ? cleanText(c.parentElement ? c.parentElement.textContent : c.textContent).slice(0, 120) : null,
+        visibleText: cleanText(d.body ? d.body.textContent : '').slice(0, 300) };
+    }
+    return { screen: 'unknown' };
   }
 
-  /* lesson closed from inside (its exit / back button posts "v4close") */
+  function startPreload() {
+    if (pre) return;
+    pre = document.createElement('iframe');
+    pre.className = 'app behind';
+    pre.title = 'Your lesson';
+    pre.src = '../';
+    document.body.insertBefore(pre, mainFrame.nextSibling);
+    preReady = (async function () {
+      var btn = await waitFor(function () { var d = doc(pre); return d && continueBtn(d); }, 25000);
+      if (!btn) return null;
+      btn.click();
+      var w = await waitFor(function () { return lessonApi(pre); }, 25000, 150);
+      if (!w) return null;
+      await sleep(400);
+      log('preload ready ' + href(pre));
+      return w;
+    })();
+  }
+  function enterLesson(f) {
+    lessonFrame = f;
+    f.classList.remove('behind');
+    f.style.zIndex = '5';
+    mainFrame.style.visibility = 'hidden';
+    T.lessonUrl = href(f);
+    hookAudioEnd(f);
+  }
+  function dropPreload() {
+    if (pre && pre !== lessonFrame) pre.remove();
+    pre = null; preReady = null;
+  }
+
+  /* ---------------- the tools the teacher can call ---------------- */
+  async function toolStartLesson() {
+    var w = activeLesson();
+    if (!w) {
+      startPreload();
+      w = await preReady;
+      if (!w) return { ok: false, error: 'lesson did not open' };
+      enterLesson(pre);
+    }
+    if (curIndex(w) <= 0) { w.go(1); await sleep(500); }
+    return { ok: true, state: readState() };
+  }
+  async function toolPlayListening() {
+    var w = activeLesson();
+    if (!w) return { ok: false, error: 'no lesson open' };
+    if (!hasPlayer(w)) return { ok: false, error: 'no listening player on this step', state: readState() };
+    if (w.au && !w.au.paused) return { ok: true, playing: true, state: readState() };
+    w.toggleAudio();
+    var ok = await waitFor(function () { return w.au && !w.au.paused && w.au.currentTime > 0; }, 2500, 200);
+    if (!ok) { tapPlay.style.display = 'block'; return { ok: true, playing: false, needsTap: true, note: 'The browser blocked the sound. A big orange Tap to listen button is now on her screen — ask her to tap it once.' }; }
+    return { ok: true, playing: true, state: readState() };
+  }
+  async function toolNextStep() {
+    var w = activeLesson();
+    if (!w) return { ok: false, error: 'no lesson open' };
+    var sc = w.S[curIndex(w)];
+    var btn = mainButtonEl(sc);
+    if (!btn) return { ok: false, error: 'no button on this screen', state: readState() };
+    var label = cleanText(btn.textContent);
+    btn.click();
+    await sleep(700);
+    return { ok: true, tapped: label, state: readState() };
+  }
+  function toolGetState() { return readState(); }
+  function toolGoHome() { backHome(); return { ok: true, screen: 'home' }; }
+  var TOOLS = { start_lesson: toolStartLesson, play_listening: toolPlayListening, next_step: toolNextStep, get_state: toolGetState, go_home: toolGoHome };
+
+  tapPlay.addEventListener('click', function () {
+    tapPlay.style.display = 'none';
+    var w = activeLesson();
+    if (w && hasPlayer(w) && w.au.paused) w.toggleAudio();
+  });
+
+  /* lesson closed from inside (its exit posts "v4close") */
   window.addEventListener('message', function (e) {
     if (e.origin !== location.origin || e.data !== 'v4close') return;
-    log('v4close');
     backHome();
   });
   function backHome() {
-    clearInterval(watchTimer); stopSpeech();
     if (lessonFrame) { lessonFrame.remove(); lessonFrame = null; }
-    if (pre) { pre.remove(); pre = null; preReady = null; }
-    T.preload = null;
-    tapPlay.style.display = 'none'; guide.style.display = 'none';
+    dropPreload();
+    tapPlay.style.display = 'none';
     mainFrame.style.visibility = '';
     try { mainFrame.contentWindow.location.reload(); } catch (e) { mainFrame.src = '../'; }
+    if (mode === 'home') T.stage = 'home';
+  }
+
+  /* tell the teacher when the lesson audio finishes, so she can react */
+  var hookedAu = null;
+  function hookAudioEnd(f) {
+    var w = lessonApi(f); if (!w || !w.au || hookedAu === w.au) return;
+    hookedAu = w.au;
+    w.au.addEventListener('ended', function () {
+      if (!dc || dc.readyState !== 'open') return;
+      sendItem('The listening audio just finished. React briefly and continue guiding her.');
+      send({ type: 'response.create' });
+    });
+  }
+
+  /* ---------------- the voice session (OpenAI Realtime over WebRTC) ---------------- */
+  var pc = null, dc = null, micStream = null, audioEl = null;
+
+  function setSheet(st, sub) { sheetStatus.textContent = st; if (sub) sheetSub.textContent = sub; }
+  function showCaption(text) {
+    if (!text) return;
+    guideTxt.textContent = text;
+    guide.style.display = 'flex';
+    T.lastLine = text;
+  }
+  function send(obj) { try { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(obj)); } catch (e) {} }
+  function sendItem(text) {
+    send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: text }] } });
+  }
+
+  var lastTap = 0;
+  tile.addEventListener('click', function () {
+    var now = Date.now(); if (now - lastTap < 600) return; lastTap = now;
+    if (mode !== 'home') return;
+    startVoice();
+  });
+  $('btn-cancel').addEventListener('click', function () { endVoice(); });
+  guide.querySelector('.end').addEventListener('click', function () { endVoice(); });
+
+  async function startVoice() {
+    mode = 'voice'; T.stage = 'connecting';
+    tile.style.display = 'none';
+    sheet.style.display = 'flex';
+    sheetFace.querySelector('.face').classList.add('live-face');
+    setSheet('Connecting to your teacher…', 'One moment — then just talk. No tapping needed.');
+    startPreload();
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no-mic-api');
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      setSheet('The microphone is off.', 'Allow the microphone for this page, then tap AI Study again.');
+      T.stage = 'mic-denied'; mode = 'home';
+      return;
+    }
+    var tok;
+    try {
+      var r = await fetch(WORKER + '/realtime-session', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-elan-token': APP_TOKEN },
+        body: '{}'
+      });
+      tok = await r.json();
+      if (!r.ok || !tok.value) {
+        var up = tok && tok.upstream;
+        log('token failed status=' + r.status + ' upstream=' + up);
+        if (up === 429 || up === 402) throw new Error('no-credit');
+        throw new Error('token-' + r.status);
+      }
+    } catch (e) {
+      if (e.message === 'no-credit') setSheet('The OpenAI account is out of credit.', 'Add a little credit to the OpenAI account, then try again.');
+      else setSheet('Could not reach the teacher.', 'Check the connection and tap AI Study again.');
+      T.stage = 'token-failed'; mode = 'home';
+      stopMic();
+      return;
+    }
+    try {
+      pc = new RTCPeerConnection();
+      audioEl = document.createElement('audio');
+      audioEl.autoplay = true;
+      pc.ontrack = function (e) { audioEl.srcObject = e.streams[0]; };
+      micStream.getTracks().forEach(function (t) { pc.addTrack(t, micStream); });
+      dc = pc.createDataChannel('oai-events');
+      dc.onmessage = onEvent;
+      dc.onopen = function () { log('data channel open'); };
+      var offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      var sdpRes = await fetch('https://api.openai.com/v1/realtime/calls?model=' + MODEL, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + tok.value, 'Content-Type': 'application/sdp' },
+        body: offer.sdp
+      });
+      if (!sdpRes.ok) throw new Error('sdp-' + sdpRes.status);
+      await pc.setRemoteDescription({ type: 'answer', sdp: await sdpRes.text() });
+      T.stage = 'live';
+      log('webrtc connected');
+    } catch (e) {
+      log('webrtc failed ' + e.message);
+      setSheet('Could not connect the voice.', 'Tap AI Study to try again.');
+      T.stage = 'webrtc-failed'; mode = 'home';
+      stopMic();
+      return;
+    }
+  }
+
+  function stopMic() { try { micStream && micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} micStream = null; }
+  function endVoice() {
+    try { dc && dc.close(); } catch (e) {}
+    try { pc && pc.close(); } catch (e) {}
+    dc = null; pc = null;
+    stopMic();
+    if (audioEl) { try { audioEl.srcObject = null; } catch (e) {} audioEl = null; }
+    sheet.style.display = 'none';
+    guide.style.display = 'none';
+    tapPlay.style.display = 'none';
+    sheetFace.querySelector('.face').classList.remove('live-face');
     mode = 'home'; T.stage = 'home';
   }
-  T.backHome = backHome;
+
+  function onEvent(e) {
+    var m;
+    try { m = JSON.parse(e.data); } catch (err) { return; }
+    if (m.type === 'session.created') {
+      T.session = { model: m.session && m.session.model, tools: (m.session && m.session.tools || []).map(function (t) { return t.name; }) };
+      log('session.created tools=' + T.session.tools.join(','));
+      var st = readState();
+      sendItem('The learner just opened the voice teacher. Her app state now: ' + JSON.stringify(st) + '. Greet her and ask if she wants to continue her lesson.');
+      send({ type: 'response.create' });
+      sheet.style.display = 'none';
+      showCaption('Your teacher is here — just talk.');
+    }
+    if (m.type === 'response.output_audio_transcript.done' || m.type === 'response.audio_transcript.done') {
+      if (m.transcript) showCaption(m.transcript);
+    }
+    if (m.type === 'response.function_call_arguments.done') {
+      runTool(m.name, m.call_id);
+    }
+    if (m.type === 'error') {
+      log('api error ' + JSON.stringify(m.error || {}).slice(0, 200));
+      T.lastError = m.error && m.error.message;
+    }
+  }
+
+  async function runTool(name, callId) {
+    var fn = TOOLS[name];
+    var out;
+    T.toolCalls.push(name);
+    try { out = fn ? await fn() : { ok: false, error: 'unknown tool' }; }
+    catch (e) { out = { ok: false, error: String(e && e.message || e) }; }
+    log('tool ' + name + ' -> ' + JSON.stringify(out).slice(0, 160));
+    send({ type: 'conversation.item.create', item: { type: 'function_call_output', call_id: callId, output: JSON.stringify(out) } });
+    send({ type: 'response.create' });
+    var w = activeLesson();
+    if (w) hookAudioEnd(lessonFrame || mainFrame);
+  }
+  T.endVoice = endVoice;
+  T.readState = readState;
 })();
 </script>
 </body>
