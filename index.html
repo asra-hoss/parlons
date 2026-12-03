@@ -1057,7 +1057,7 @@ var mo=new MutationObserver(tryClick);mo.observe(document.documentElement,{child
 </script>
 <script id="chichilang-fixes-8916">
 /* Nov 28, 2026 (Asra): (9) Photo words page — remove the top-left Back button (logo goes Home).
-   (16a) Never show the level frame around the Chichilang logo itself (only around real photos).
+   (16a) REVERTED Dec 3, 2026 (Asra: the Home logo had a frame and must keep it) — the level frame around the logo is no longer hidden.
    (16b) Email sign-up must ask for a Name; it is saved as the profile name after sign-in. */
 (function () {
   function hidePhotoBack() {
@@ -1159,7 +1159,7 @@ var mo=new MutationObserver(tryClick);mo.observe(document.documentElement,{child
       sessionStorage.removeItem('cl-pending-name');
     } catch (e) {}
   }
-  function tick() { hidePhotoBack(); hideLogoFrames(); addNameDesk(); addNameMobile(); applyPendingName(); }
+  function tick() { hidePhotoBack(); addNameDesk(); addNameMobile(); applyPendingName(); }
   new MutationObserver(tick).observe(document.documentElement, { childList: true, subtree: true });
   setInterval(tick, 1200);
   tick();
