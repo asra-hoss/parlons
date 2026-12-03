@@ -1190,5 +1190,89 @@ var mo=new MutationObserver(tryClick);mo.observe(document.documentElement,{child
   fix();
 })();
 </script>
+<style id="chichilang-tracker-fit2">
+/* Tracker fit for the full-bleed iOS app (build 7+): every skill tracker opened from a Home tile
+   fits the screen exactly — below the status bar / Dynamic Island, above the home indicator,
+   no scroll, nothing past the left/right edges. App only: html.cl-cap is set by
+   chichilang-tracker-fit2-js when window.Capacitor exists, so the browser is unchanged.
+   The insets go through --cl-sat / --cl-sab (env() in the app; a test can set them). */
+html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-bottom,0px)}
+@media (max-width:599px){
+  /* no page scroll while a tracker is open */
+  html.cl-cap.cl-trk-on,html.cl-cap.cl-trk-on body{height:100%;overflow:hidden!important;overscroll-behavior:none!important}
+
+  /* Listening / Reading: one SVG artwork whose title is drawn ~15px from its top — start it below the status bar */
+  html.cl-cap .nx-tracker{box-sizing:border-box;padding-top:var(--cl-sat)!important}
+  html.cl-cap .nx-tracker>.h-24:last-child:empty{display:none}
+
+  /* Writing / Practice / Flashcards: their own paddings, insets through the shared variables, exactly one screen tall */
+  html.cl-cap .wtracker{padding-top:calc(24px + var(--cl-sat))!important;padding-bottom:calc(18px + var(--cl-sab))!important;height:100dvh!important;min-height:0!important;box-sizing:border-box}
+  html.cl-cap .ptracker{padding-top:calc(26px + var(--cl-sat))!important;padding-bottom:calc(18px + var(--cl-sab))!important;height:100dvh!important;min-height:0!important;box-sizing:border-box}
+  /* Flashcards: its frame ended 84px above the screen bottom; in the app it ends exactly at the home-indicator line */
+  html.cl-cap .vtracker{padding-top:calc(18px + var(--cl-sat))!important;padding-bottom:14px!important;height:calc(100dvh - var(--cl-sab))!important;min-height:0!important;box-sizing:border-box}
+
+  /* Writing: the album takes the free height (rings sit on it), rings spread over the album and stay clear of the screen edge */
+  html.cl-cap .wtracker .board{flex:1 1 auto;min-height:0;margin-left:8px;width:calc(100% - 8px);display:flex;flex-direction:column}
+  html.cl-cap .wtracker .board>.grid{flex:1 1 auto;align-content:start}
+  html.cl-cap .wtracker .rings{top:28px!important;bottom:28px!important;height:auto!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important}
+
+  /* Flashcards: the lavender sprigs stay inside the screen */
+  html.cl-cap .vtracker .lav.l{left:6px!important}
+  html.cl-cap .vtracker .lav.r{right:6px!important}
+
+  /* Grammar / Speaking: page content starts below the status bar; one screen tall; scaled only if it still does not fit */
+  html.cl-cap [data-cl-trk="grammar"],html.cl-cap [data-cl-trk="speaking"]{box-sizing:border-box;padding-top:var(--cl-sat)!important;height:100dvh!important;min-height:0!important;overflow:hidden!important}
+  html.cl-cap [data-cl-trk="grammar"]>.mx-auto,html.cl-cap [data-cl-trk="speaking"]>.mx-auto{transform:scale(var(--cl-fit,1));transform-origin:top center}
+  /* Grammar header: the title block may shrink so the row fits narrow phones (its 20px side padding was the overflow) */
+  html.cl-cap [data-cl-trk="grammar"] .justify-between>.flex-1.px-5{padding-left:8px!important;padding-right:8px!important;min-width:0!important}
+}
+</style>
+<script id="chichilang-tracker-fit2-js">
+(function(){
+  var H=document.documentElement;
+  function cap(){try{if(window.Capacitor&&(!window.Capacitor.isNativePlatform||window.Capacitor.isNativePlatform()))H.classList.add('cl-cap');}catch(e){}}
+  cap();
+  /* which skill tile opened the next page (image name, so it works in every UI language) */
+  var pending=null,pendingAt=0;
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest&&e.target.closest('.nx-wcard');
+    if(!t||t.hasAttribute('data-game-tile'))return;
+    var img=t.querySelector('img');var m=img&&/home-v\d+-([a-z]+)/.exec(img.getAttribute('src')||'');
+    if(m){pending=m[1];pendingAt=Date.now();}
+  },true);
+  var CLS={'nx-tracker':'art','nx-wt':'writing','nx-vt':'flashcards','nx-pt':'practice'};
+  /* the page's content column (Grammar/Speaking: .mx-auto; else its tallest child) */
+  function col(p){var c=p.querySelector(':scope > .mx-auto');if(c)return c;var b=null,h=-1;for(var i=0;i<p.children.length;i++){var x=p.children[i].getBoundingClientRect().height;if(x>h){h=x;b=p.children[i];}}return b;}
+  function sig(p){var c=col(p),r=c&&c.firstElementChild;return r?(r.textContent||'').replace(/\s+/g,' ').trim().slice(0,40):'';}
+  var probe=null;
+  function sabPx(){if(!probe){probe=document.createElement('div');probe.style.cssText='position:fixed;left:0;top:0;width:0;height:var(--cl-sab,0px);visibility:hidden;pointer-events:none';document.body.appendChild(probe);}return probe.offsetHeight;}
+  function fit(p,k){
+    if(k!=='grammar'&&k!=='speaking'||!H.classList.contains('cl-cap'))return;
+    var w=p.querySelector(':scope > .mx-auto');if(!w)return;
+    var cs=getComputedStyle(w),f=parseFloat(p.style.getPropertyValue('--cl-fit'))||1;
+    var need=(w.getBoundingClientRect().height/f)-parseFloat(cs.paddingBottom||0);
+    var avail=p.clientHeight-parseFloat(getComputedStyle(p).paddingTop||0)-sabPx();
+    var s=need>avail+0.5?Math.max(0.6,avail/need):1;
+    if(Math.abs(s-f)>0.002)p.style.setProperty('--cl-fit',s.toFixed(4));
+  }
+  function tick(){
+    cap();
+    var page=document.querySelector('.hatch-space-root > div > *'),on=false;
+    if(page&&!document.querySelector('.nx-homeroot')){
+      var k=page.getAttribute('data-cl-trk');
+      /* a reused page element that now shows something else: forget the mark */
+      if(k&&page.getAttribute('data-cl-sig')&&page.getAttribute('data-cl-sig')!==sig(page)){page.removeAttribute('data-cl-trk');page.removeAttribute('data-cl-sig');page.style.removeProperty('--cl-fit');k=null;}
+      if(!k&&pending&&Date.now()-pendingAt<8000){k=pending;pending=null;page.setAttribute('data-cl-trk',k);page.setAttribute('data-cl-sig',sig(page));}
+      if(!k){for(var c in CLS)if(page.classList.contains(c)){k=CLS[c];break;}if(!k&&page.querySelector('.st-chip-row'))k='speaking';if(k){page.setAttribute('data-cl-trk',k);page.setAttribute('data-cl-sig',sig(page));}}
+      on=!!k;if(on)fit(page,k);
+    }
+    H.classList.toggle('cl-trk-on',on);
+  }
+  new MutationObserver(function(){tick();}).observe(H,{childList:true,subtree:true});
+  window.addEventListener('resize',tick);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);
+  setInterval(tick,1000);tick();
+})();
+</script>
 </body>
 </html>
