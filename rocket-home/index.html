@@ -625,8 +625,13 @@ class ChiRoadmap extends HTMLElement {
     var w = document.createElement('div'); w.id = 'crmwrap';
     var cr = document.createElement('chi-roadmap');
     w.appendChild(cr); content.appendChild(w);
-    var h = w.offsetHeight + 40;
-    if (h > parseFloat(content.style.height || 0)) content.style.height = h + 'px';
+    /* the column is exactly as tall as the roadmap (the old track's height left it far above the view) */
+    content.style.height = (w.offsetHeight + 40) + 'px';
+    /* the old rocket-track scrolling now lands on the roadmap's bottom, where its rocket is */
+    scrollToRocket = function () {
+      var s = document.getElementById('scroll');
+      if (s) s.scrollTop = s.scrollHeight;
+    };
     try {
       var st = readState();
       L.lessons.slice(0, 9).forEach(function (l, i) {
@@ -641,8 +646,7 @@ class ChiRoadmap extends HTMLElement {
     document.addEventListener('lesson-select', function (e) {
       try { var l = L.lessons[e.detail.lesson - 1]; if (l) openPage('/' + l.dir + '/#start'); } catch (err) {}
     });
-    var sc = document.getElementById('scroll');
-    if (sc) sc.scrollTop = sc.scrollHeight;
+    scrollToRocket();
   }
   window.addEventListener('load', function () { setTimeout(init, 700); });
 })();
