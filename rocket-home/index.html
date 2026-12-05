@@ -24,6 +24,9 @@
      4-point sparkles with thin, curved (pinched-in) arms */
   .star { position:absolute; border-radius:50%; background:#fff; pointer-events:none; z-index:0; }
   .star.li { background:#d9b0ff; }
+  .star.pk { background:#f4b3ff; }
+  .star.sp.pk { background:#f2a0ff; }
+  .star.sp.wh { background:#fff; }
   .star.sp { border-radius:0; background:#c590ff;
     -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C53 38 62 47 100 50C62 53 53 62 50 100C47 62 38 53 0 50C38 47 47 38 50 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
             mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C53 38 62 47 100 50C62 53 53 62 50 100C47 62 38 53 0 50C38 47 47 38 50 0Z'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -128,8 +131,7 @@
   }
   #rocket img { position:absolute; inset:0; width:100%; height:100%; }
   #rocket .flame { position:absolute; left:50%; top:94%; width:14px; height:26px; margin-left:-7px;
-    transform-origin:50% 0%; animation:flick .18s infinite alternate ease-in-out; }
-  @keyframes flick { from { transform:scaleY(.85); } to { transform:scaleY(1.15); } }
+    transform-origin:50% 0%; }   /* the fire tail is completely still (her request) */
   .spark {
     position:absolute; width:8px; height:8px; z-index:3; pointer-events:none;
     background:#ffe27a; clip-path:polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
@@ -138,17 +140,18 @@
   @keyframes sparkfly { to { transform:translate(var(--dx), var(--dy)) scale(.3); opacity:0; } }
 
   /* ---------- her tiles, her sizes ---------- */
-  .tilezone { position:absolute; top:50%; transform:translateY(-50%); width:128px;
-    display:flex; flex-direction:column; gap:12px; z-index:2; }
+  /* sizes as on her app's own Home: 86 x 68 tiles, 36px icons, 12.5px names, 19px corners */
+  .tilezone { position:absolute; top:50%; transform:translateY(-50%); width:86px;
+    display:flex; flex-direction:column; gap:13px; z-index:2; }
   #zoneL { left:10px; }
   #zoneR { right:10px; }
   .tile {
-    background:#fff; border-radius:20px; border:none; cursor:pointer; width:128px;
-    padding:10px 4px 8px; display:flex; flex-direction:column; align-items:center; gap:3px;
+    background:#fff; border-radius:19px; border:none; cursor:pointer; width:86px; height:68px;
+    padding:6px 3px 5px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
     box-shadow:0 4px 10px rgba(0,0,0,.28); position:relative; font-family:inherit;
   }
-  .tile img.ticon { height:50px; max-width:88%; object-fit:contain; }
-  .tile .tname { font-size:15px; font-weight:800; color:#173a75; }
+  .tile img.ticon { height:36px; max-width:88%; object-fit:contain; }
+  .tile .tname { font-size:12.5px; font-weight:800; color:#173a75; line-height:1.15; }
   .tile:active { transform:scale(.97); }
 
   /* ---------- bottom ---------- */
@@ -318,15 +321,19 @@ var SPACING = 74, PAD_TOP = 130, PAD_BOT = 58, GOAL_GAP = 30;
 
 function starfield() {
   var app = document.getElementById("app");
-  for (var i = 0; i < 70; i++) {
+  /* dense sky as in her track-style.jpg: ~300 tiny dots (white, pink, lilac) and
+     ~60 four-point sparkles (lilac, pink, a few white), scattered over the whole screen */
+  for (var i = 0; i < 360; i++) {
     var s = document.createElement("span");
-    var sparkle = i % 9 === 0;
-    s.className = "star" + (sparkle ? " sp" : (i % 3 === 1 ? " li" : "")) + (i % 4 === 0 ? " tw" : "");
-    var sz = sparkle ? (Math.random() * 5 + 7).toFixed(1) : (Math.random() * 2 + 0.8).toFixed(1);
+    var sparkle = i % 6 === 0;
+    var tone = sparkle ? (i % 5 === 0 ? " wh" : (i % 3 === 0 ? " pk" : "")) : (i % 5 === 1 ? " li" : (i % 5 === 3 ? " pk" : ""));
+    s.className = "star" + (sparkle ? " sp" : "") + tone + (i % 4 === 0 ? " tw" : "");
+    var sz = sparkle ? (Math.random() < 0.35 ? Math.random() * 4 + 9 : Math.random() * 3 + 5).toFixed(1)
+                     : (Math.random() * 1.8 + 1.2).toFixed(1);
     s.style.width = s.style.height = sz + "px";
     s.style.left = (Math.random() * 100).toFixed(1) + "%";
     s.style.top = (Math.random() * 100).toFixed(1) + "%";
-    s.style.opacity = (Math.random() * 0.5 + 0.3).toFixed(2);
+    s.style.opacity = (Math.random() * 0.35 + 0.65).toFixed(2);
     s.style.animationDelay = (Math.random() * 3).toFixed(2) + "s";
     app.appendChild(s);
   }
@@ -498,23 +505,39 @@ function build(lessons, steps) {
 
   /* ---- follow the app's state live: rocket moves when a lesson is finished,
           and drops back to zero when the app is reset ---- */
+  /* repaint only when the progress or stars really changed (no repaint on every
+     focus / storage event, so nothing on screen is touched needlessly) */
+  var lastSig = null;
   function refresh() {
+    var sig = (localStorage.getItem("cam_prog") || "") + "|" + (localStorage.getItem("parlons:stars") || "");
+    if (sig === lastSig) return;
+    lastSig = sig;
     var s = readState();
     paint(s);
     if (s.done !== L.shown) { scrollToRocket(s.done, true); flyTo(L.shown, s.done); }
   }
+  lastSig = (localStorage.getItem("cam_prog") || "") + "|" + (localStorage.getItem("parlons:stars") || "");
   window.addEventListener("storage", function (e) {
     if (e.key === null || e.key === "cam_prog" || e.key === "parlons:stars") refresh();
   });
   window.addEventListener("pageshow", function (e) { if (e.persisted) refresh(); });
   window.addEventListener("focus", refresh);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
-  window.rocketHomeRefresh = refresh;
+  /* the app shell calls this each time Rocket Home is shown again */
+  window.rocketHomeRefresh = function () { settleUntil = Date.now() + 1500; refresh(); };
   /* iOS can report the safe areas after first paint: when the track area changes
-     size, bring the rocket back into view (until the user scrolls themselves) */
-  var userScrolled = false;
+     size in the first moments after Rocket Home appears, bring the rocket back into
+     view. After that, size changes (e.g. Safari's toolbar growing and shrinking)
+     never move the track, so nothing jumps. */
   ["wheel", "touchstart"].forEach(function (ev) { sc.addEventListener(ev, function () { userScrolled = true; }, { passive: true }); });
-  if (window.ResizeObserver) new ResizeObserver(function () { if (!userScrolled) scrollToRocket(L.shown, false); }).observe(sc);   /* the app shell may call this after it writes cam_prog */
+  var lastH = 0;
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    var h = sc.clientHeight, appeared = lastH === 0 && h > 0;
+    lastH = h;
+    if (appeared) settleUntil = Date.now() + 1500;   /* just became visible: place the rocket */
+    if (h > 0 && !userScrolled && Date.now() < settleUntil) scrollToRocket(L.shown, false);
+  }).observe(sc);
+  if (sc.clientHeight > 0) { lastH = sc.clientHeight; settleUntil = Date.now() + 1500; scrollToRocket(L.shown, false); }
 }
 
 /* localhost-only test hooks (they write only the app's own keys):
@@ -539,22 +562,29 @@ function testHooks(lessons) {
    on very short or very wide screens fit the height instead (min 700 design px
    tall). The safe areas (Dynamic Island, home bar) are taken off first. */
 var DESIGN_W = 440, MIN_H = 700;
-function fitPhone() {
+var settleUntil = Date.now() + 2500, userScrolled = false;
+function fitNow() {
   var cs = getComputedStyle(document.body);
   var w = window.innerWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   var h = window.innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  if (!(w > 0 && h > 0)) return;   /* hidden (e.g. inside the app before Home shows): size later */
-  var s = Math.min(w / DESIGN_W, h / MIN_H);
+  if (!(w > 0 && h > 0)) return false;   /* hidden (e.g. inside the app before Home shows): size later */
+  var s = String(Math.min(w / DESIGN_W, h / MIN_H));
   var app = document.getElementById("app");
+  if (app.style.getPropertyValue("--s") === s) return true;   /* unchanged: touch nothing */
   app.style.zoom = s;
   app.style.setProperty("--s", s);   /* height follows the safe areas in CSS, even when iOS reports them late */
+  return true;
 }
-fitPhone();
-window.addEventListener("load", fitPhone);
-if (window.ResizeObserver) new ResizeObserver(function () { fitPhone(); }).observe(document.documentElement);
+/* inside the app Rocket Home starts hidden (size 0); keep trying on the next frames
+   until the phone's real size is known, so the page is never left unscaled */
+function fitSoon(n) { if (!fitNow() && n > 0) requestAnimationFrame(function () { fitSoon(n - 1); }); }
+window.fitPhone = function () { settleUntil = Date.now() + 1500; fitSoon(60); };
+fitNow();
+window.addEventListener("load", function () { fitNow(); });
+if (window.ResizeObserver) new ResizeObserver(function () { fitNow(); }).observe(document.documentElement);
 window.addEventListener("resize", function () {
-  fitPhone();
-  if (L) scrollToRocket(L.shown, false);
+  fitNow();
+  if (L && !userScrolled && Date.now() < settleUntil) scrollToRocket(L.shown, false);
 });
 
 function init() {

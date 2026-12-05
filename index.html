@@ -1357,15 +1357,27 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
   }
   /* the app's own Home is on screen: its Home background picture and its Home menu button are shown */
   function appHomeShown() {
+    /* the Progress screen is a full-screen frame laid over the app's Home: then Home is not shown */
+    var pf = document.getElementById("cl-coll-frame");
+    if (pf && getComputedStyle(pf).display !== "none" && getComputedStyle(pf).visibility !== "hidden" &&
+        pf.getBoundingClientRect().height > 0) return false;
     var bg = [].some.call(document.images, function (i) { return /home-v6-bg/.test(i.src) && visible(i); });
     return bg && visible(btn("Home"));
   }
-  var shown = false, waitLeave = 0;
+  var shown = false, waitLeave = 0, goneSince = 0;
   function sync() {
-    var want = appHomeShown();
+    var home = appHomeShown(), want = home;
+    if (home) goneSince = 0;
     /* after handing a tap to the app, stay hidden until the app has left its Home
        (or 2.5 s pass with nothing opened), so nothing the app opens is covered */
     if (waitLeave) { if (!want || Date.now() - waitLeave > 2500) waitLeave = 0; else want = false; }
+    /* while shown, hide only once the app's Home has been gone for 600 ms: a quick
+       re-render of the app's Home (e.g. when it syncs progress) must not make
+       Rocket Home blink off and on. Taps still hide it at once (see below). */
+    else if (shown && !want) {
+      if (!goneSince) { goneSince = Date.now(); setTimeout(sync, 650); }
+      if (Date.now() - goneSince < 600) want = true;
+    }
     if (want === shown) return;
     shown = want;
     layer.classList.toggle("on", want);
@@ -1386,10 +1398,141 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
     var m = MAP[e.data.label] || [e.data.label];
     var b = btn(m[0], m[1]);
     if (!b) return;
-    layer.classList.remove("on"); shown = false; waitLeave = Date.now();
+    layer.classList.remove("on"); shown = false; waitLeave = Date.now(); goneSince = 0;
     b.click();
     setTimeout(sync, 50);
   });
+})();
+</script>
+
+<!-- Same bottom menu on every screen (added Dec 5 2026).
+     On Progress, Contest, Team and Roadmap the app's own menu is hidden (it keeps
+     its place, so nothing on those screens moves) and Rocket Home's menu is shown
+     instead. The menu and its CSS are copied at run time from Rocket Home itself,
+     so it is always identical to the one on Home. Its taps press the app's real
+     menu buttons. To turn this off, delete this block. -->
+<style>
+  /* above the Progress screen's frame (2147483000); hidden while Rocket Home itself is shown */
+  #rh-nav { position:fixed; left:0; right:0; bottom:0; z-index:2147483100; display:none; justify-content:center;
+    padding:0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    pointer-events:none; }
+  #rh-nav.on { display:flex; }
+  #rh-nav .rh-box { width:440px; flex:none; pointer-events:auto; color:#fff; }
+  #rh-nav .rh-box, #rh-nav .rh-box * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body.rh-nav-on nav[aria-label="App"] { visibility:hidden !important; }
+  #rh-probe { position:fixed; left:0; top:0; visibility:hidden; pointer-events:none;
+    padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+</style>
+<script>
+(function () {
+  var layer = document.getElementById("rh-layer");
+  var frame = layer.querySelector("iframe");
+  var wrap = document.createElement("div"); wrap.id = "rh-nav";
+  var box = document.createElement("div"); box.className = "rh-box"; wrap.appendChild(box);
+  var probe = document.createElement("div"); probe.id = "rh-probe";
+  document.body.appendChild(wrap); document.body.appendChild(probe);
+
+  /* copy Rocket Home's menu and its CSS rules (scoped to #rh-nav) once it has loaded */
+  var built = false;
+  function build() {
+    if (built) return true;
+    try {
+      var d = frame.contentDocument, menu = d && d.getElementById("menu");
+      if (!menu) return false;
+      var css = "";
+      [].forEach.call(d.styleSheets, function (sh) {
+        [].forEach.call(sh.cssRules, function (r) {
+          if (r.selectorText && /#menu|\.mitem/.test(r.selectorText))
+            css += r.selectorText.split(",").map(function (s) { return "#rh-nav " + s.trim(); }).join(", ") +
+                   " {" + r.style.cssText + "}\n";
+        });
+      });
+      var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+      box.innerHTML = menu.outerHTML;
+      /* Rocket Home loads no Nunito web font, so its menu shows in the fallback font;
+         use that same font here (the app page does load Nunito) */
+      box.style.fontFamily = d.defaultView.getComputedStyle(d.body).fontFamily
+        .split(",").filter(function (f) { return !/nunito/i.test(f); }).join(",");
+      built = true;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* same scale as Rocket Home's fitPhone(): 440 design px wide, min 700 tall, safe areas off */
+  function fit() {
+    var ps = getComputedStyle(probe);
+    var w = window.innerWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
+    var h = window.innerHeight - parseFloat(ps.paddingTop) - parseFloat(ps.paddingBottom);
+    if (!(w > 0 && h > 0)) return;
+    var s = String(Math.min(w / 440, h / 700));
+    if (box.style.zoom !== s) box.style.zoom = s;
+  }
+
+  function appNav() {
+    var n = document.querySelector('nav[aria-label="App"]');
+    return n && n.offsetParent !== null && n.getBoundingClientRect().height > 0 ? n : null;
+  }
+
+  /* the Progress screen is its own full-screen frame with its own menu (.bnav) */
+  function progressFrame() {
+    var f = document.getElementById("cl-coll-frame");
+    if (!f) return null;
+    var cs = getComputedStyle(f);
+    return cs.display !== "none" && cs.visibility !== "hidden" && f.getBoundingClientRect().height > 0 ? f : null;
+  }
+  function hideFrameMenu(f) {
+    try {
+      var d = f.contentDocument;
+      if (d && d.head && !d.getElementById("rh-hide-bnav")) {
+        var st = d.createElement("style"); st.id = "rh-hide-bnav";
+        st.textContent = ".bnav{visibility:hidden!important}";
+        d.head.appendChild(st);
+      }
+    } catch (e) {}
+  }
+
+  function sync() {
+    var pf = progressFrame();
+    var n = appNav();
+    var want = (!!pf || !!n) && !layer.classList.contains("on") && build();
+    wrap.classList.toggle("on", want);
+    document.body.classList.toggle("rh-nav-on", want);
+    if (!want) return;
+    fit();
+    var label = "";
+    if (pf) { hideFrameMenu(pf); label = "Progress"; }
+    else { var cur = n.querySelector('[aria-current="page"]'); label = cur ? cur.getAttribute("aria-label") : ""; }
+    [].forEach.call(box.querySelectorAll(".mitem"), function (b) {
+      b.classList.toggle("active", b.getAttribute("data-shell") === label);
+    });
+  }
+
+  /* a tap on the menu presses the real menu item for that screen: on Progress the
+     frame's own link, elsewhere the app's own button. The tap itself stops here,
+     so the app's page-wide click watcher only ever sees the real button. */
+  box.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".mitem");
+    if (!b) return;
+    e.stopPropagation();
+    var label = b.getAttribute("data-shell"), pf = progressFrame(), t = null;
+    if (pf) {
+      if (label === "Progress") return;
+      try {
+        t = [].filter.call(pf.contentDocument.querySelectorAll(".bnav a"), function (a) {
+          return a.textContent.trim() === label;
+        })[0];
+      } catch (err) {}
+    }
+    if (!t) t = document.querySelector('nav[aria-label="App"] button[aria-label="' + label + '"]');
+    if (t) t.click();
+    setTimeout(sync, 50);
+  });
+
+  frame.addEventListener("load", sync);
+  window.addEventListener("resize", sync);
+  new MutationObserver(sync).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "aria-current"] });
+  setInterval(sync, 400);
+  sync();
 })();
 </script>
 
