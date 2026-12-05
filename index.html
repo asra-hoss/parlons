@@ -1420,6 +1420,9 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
   #rh-nav .rh-box { width:440px; flex:none; pointer-events:auto; color:#fff; }
   #rh-nav .rh-box, #rh-nav .rh-box * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body.rh-nav-on nav[aria-label="App"] { visibility:hidden !important; }
+  /* Settings / Photo words have no menu of their own: leave room under the page so
+     its last item (e.g. "Reset my progress") can scroll clear of the menu */
+  body.rh-nav-sub { padding-bottom:calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
   #rh-probe { position:fixed; left:0; top:0; visibility:hidden; pointer-events:none;
     padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 </style>
@@ -1491,17 +1494,27 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
     } catch (e) {}
   }
 
+  /* Settings and Photo words: the app hides its own menu there and its only way
+     back is the small logo button at the top ("Chichilang — Home") */
+  function homeLogo() {
+    return [].filter.call(document.querySelectorAll('[aria-label="Chichilang — Home"]'), function (b) {
+      return b.getBoundingClientRect().height > 0 && getComputedStyle(b).visibility !== "hidden";
+    })[0] || null;
+  }
+
   function sync() {
     var pf = progressFrame();
     var n = appNav();
-    var want = (!!pf || !!n) && !layer.classList.contains("on") && build();
+    var want = (!!pf || !!n || !!homeLogo()) && !layer.classList.contains("on") && build();
     wrap.classList.toggle("on", want);
     document.body.classList.toggle("rh-nav-on", want);
+    document.body.classList.toggle("rh-nav-sub", want && !pf && !n);
     if (!want) return;
     fit();
     var label = "";
     if (pf) { hideFrameMenu(pf); label = "Progress"; }
-    else { var cur = n.querySelector('[aria-current="page"]'); label = cur ? cur.getAttribute("aria-label") : ""; }
+    else if (n) { var cur = n.querySelector('[aria-current="page"]'); label = cur ? cur.getAttribute("aria-label") : ""; }
+    /* on Settings / Photo words no menu item is lit (they are not menu screens) */
     [].forEach.call(box.querySelectorAll(".mitem"), function (b) {
       b.classList.toggle("active", b.getAttribute("data-shell") === label);
     });
@@ -1524,6 +1537,23 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
       } catch (err) {}
     }
     if (!t) t = document.querySelector('nav[aria-label="App"] button[aria-label="' + label + '"]');
+    if (!t && !pf && homeLogo()) {
+      /* Settings / Photo words: go Home with the app's logo button; for another
+         screen, wait for the app's menu to come back and open it the same way a
+         Rocket Home tap does (that also keeps Rocket Home from covering it) */
+      homeLogo().click();
+      if (label !== "Home") {
+        var tries = 0, iv = setInterval(function () {
+          tries++;
+          if (document.querySelector('nav[aria-label="App"] button[aria-label="' + label + '"]')) {
+            clearInterval(iv);
+            window.postMessage({ rocketHome: "tap", label: label }, location.origin);
+          } else if (tries > 30) clearInterval(iv);
+        }, 100);
+      }
+      setTimeout(sync, 50);
+      return;
+    }
     if (t) t.click();
     setTimeout(sync, 50);
   });
