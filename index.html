@@ -1345,7 +1345,7 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
      (iOS passes the safe areas into the frame) */
   #rh-layer iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
 </style>
-<div id="rh-layer" aria-hidden="true"><iframe src="/rocket-home/?v=9" title="Home"></iframe></div>
+<div id="rh-layer" aria-hidden="true"><iframe src="/rocket-home/?v=10" title="Home"></iframe></div>
 <script>
 (function () {
   var layer = document.getElementById("rh-layer");
@@ -1393,6 +1393,17 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
   sync();
   /* a tap in Rocket Home: press the app's real button for it */
   var MAP = { "Photo words": ["Photo words"], "Settings": ["Profile", true], "Profile": ["Profile"] };
+  /* the menu's Study plan item: open the app's Roadmap screen, then its own "Study plan" button */
+  window.rhOpenStudyPlan = function () {
+    var tries = 0, iv = setInterval(function () {
+      tries++;
+      var sp = [].filter.call(document.querySelectorAll("button"), function (x) {
+        return x.textContent.trim() === "Study plan" && !x.closest("#rh-nav") && x.offsetParent !== null;
+      })[0];
+      if (sp) { clearInterval(iv); sp.click(); }
+      else if (tries > 40) clearInterval(iv);
+    }, 100);
+  };
   window.addEventListener("message", function (e) {
     if (e.origin !== location.origin || !e.data || e.data.rocketHome !== "tap") return;
     var m = MAP[e.data.label] || [e.data.label];
@@ -1400,6 +1411,7 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
     if (!b) return;
     layer.classList.remove("on"); shown = false; waitLeave = Date.now(); goneSince = 0;
     b.click();
+    if (e.data.label === "Roadmap") window.rhOpenStudyPlan();
     setTimeout(sync, 50);
   });
 })();
@@ -1513,10 +1525,18 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
     })[0] || null;
   }
 
+  /* the app's Study plan page (opened from the menu's Study plan item) */
+  function studyPlanPage() {
+    return [].filter.call(document.querySelectorAll("h1"), function (h) {
+      return h.textContent.indexOf("Study plan") > -1 && h.getBoundingClientRect().height > 0;
+    })[0] || null;
+  }
+
   function sync() {
     var pf = progressFrame();
     var n = appNav();
-    var want = (!!pf || !!n || !!homeLogo()) && !layer.classList.contains("on") && build();
+    var sp = !pf && !n && studyPlanPage();
+    var want = (!!pf || !!n || !!homeLogo() || !!sp) && !layer.classList.contains("on") && build();
     wrap.classList.toggle("on", want);
     document.body.classList.toggle("rh-nav-on", want);
     document.body.classList.toggle("rh-nav-sub", want && !pf && !n);
@@ -1525,6 +1545,7 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
     var label = "";
     if (pf) { hideFrameMenu(pf); label = "Progress"; }
     else if (n) { var cur = n.querySelector('[aria-current="page"]'); label = cur ? cur.getAttribute("aria-label") : ""; }
+    else if (sp) label = "Roadmap";
     /* on Settings / Photo words no menu item is lit (they are not menu screens) */
     [].forEach.call(box.querySelectorAll(".mitem"), function (b) {
       b.classList.toggle("active", b.getAttribute("data-shell") === label);
@@ -1548,6 +1569,22 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
       } catch (err) {}
     }
     if (!t) t = document.querySelector('nav[aria-label="App"] button[aria-label="' + label + '"]');
+    if (!t && !pf && studyPlanPage()) {
+      /* on the Study plan page: its Back button returns to the app's screens,
+         then the chosen screen opens the same way a Rocket Home tap does */
+      if (label === "Roadmap") return;
+      var back = document.querySelector('button[aria-label="Back"]');
+      if (back) back.click();
+      var tries2 = 0, iv2 = setInterval(function () {
+        tries2++;
+        if (document.querySelector('nav[aria-label="App"] button[aria-label="' + label + '"]')) {
+          clearInterval(iv2);
+          window.postMessage({ rocketHome: "tap", label: label }, location.origin);
+        } else if (tries2 > 30) clearInterval(iv2);
+      }, 100);
+      setTimeout(sync, 50);
+      return;
+    }
     if (!t && !pf && homeLogo()) {
       /* Settings / Photo words: go Home with the app's logo button; for another
          screen, wait for the app's menu to come back and open it the same way a
@@ -1566,6 +1603,7 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
       return;
     }
     if (t) t.click();
+    if (t && label === "Roadmap" && window.rhOpenStudyPlan) window.rhOpenStudyPlan();
     setTimeout(sync, 50);
   });
 
