@@ -1345,7 +1345,7 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
      (iOS passes the safe areas into the frame) */
   #rh-layer iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
 </style>
-<div id="rh-layer" aria-hidden="true"><iframe src="/rocket-home/?v=6" title="Home"></iframe></div>
+<div id="rh-layer" aria-hidden="true"><iframe src="/rocket-home/" title="Home"></iframe></div>
 <script>
 (function () {
   var layer = document.getElementById("rh-layer");
@@ -1483,14 +1483,25 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
     var cs = getComputedStyle(f);
     return cs.display !== "none" && cs.visibility !== "hidden" && f.getBoundingClientRect().height > 0 ? f : null;
   }
+  /* hide the Progress frame's own menu, and cut its scrolling page off at the top
+     edge of our menu, so (as on every other screen) no content shows behind or
+     above the menu while scrolling */
   function hideFrameMenu(f) {
     try {
       var d = f.contentDocument;
-      if (d && d.head && !d.getElementById("rh-hide-bnav")) {
+      if (!d || !d.head) return;
+      if (!d.getElementById("rh-hide-bnav")) {
         var st = d.createElement("style"); st.id = "rh-hide-bnav";
-        st.textContent = ".bnav{visibility:hidden!important}";
+        st.textContent = ".bnav{visibility:hidden!important}" +
+          ".scrollframe{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - var(--rh-cut,0px)),transparent calc(100% - var(--rh-cut,0px)));" +
+          "mask-image:linear-gradient(to bottom,#000 calc(100% - var(--rh-cut,0px)),transparent calc(100% - var(--rh-cut,0px)))}";
         d.head.appendChild(st);
       }
+      var sf = d.querySelector(".scrollframe"), menu = box.querySelector("#menu");
+      if (!sf || !menu) return;
+      var menuTop = menu.getBoundingClientRect().top - f.getBoundingClientRect().top;   /* in the frame's coordinates */
+      var cut = Math.max(0, Math.round(sf.getBoundingClientRect().bottom - menuTop)) + "px";
+      if (d.documentElement.style.getPropertyValue("--rh-cut") !== cut) d.documentElement.style.setProperty("--rh-cut", cut);
     } catch (e) {}
   }
 
@@ -1565,6 +1576,5 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
   sync();
 })();
 </script>
-
 </body>
 </html>
