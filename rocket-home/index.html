@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ChiChiLang — Rocket Home (test)</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; }
+  body {
+    font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(130% 80% at 50% 8%, #3b2596 0%, #261a78 34%, #17135a 66%, #0c0b38 100%);
+    color:#fff; overflow:hidden; display:flex; justify-content:center;
+    /* starfield runs under the Dynamic Island and home bar; the UI stays clear of them */
+    padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+  /* Designed on the iPhone 18 Pro Max screen: 440 x 956 pt (2868 x 1320 px at 3x).
+     fitPhone() scales the whole design with CSS zoom so it fits any phone:
+     same layout, same proportions. */
+  #app { --s:1; width:440px; flex:none;
+    /* screen height minus the iPhone safe areas, in design px (zoom = --s) */
+    height:calc((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / var(--s)); display:flex; flex-direction:column; position:relative; overflow:hidden; }
+  .star { position:absolute; border-radius:50%; background:#e6e0ff; pointer-events:none; z-index:0; }
+  .star.sp { border-radius:0; background:#b9a6ff;
+    clip-path:polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+  .star.tw { animation:tw 3.2s ease-in-out infinite alternate; }
+  @keyframes tw { from { opacity:.25; } to { opacity:.9; } }
+
+  /* ---------- top bar (her sizes) ---------- */
+  #topbar {
+    margin:8px 8px 0; background:#f0f2f5;
+    border-radius:20px; padding:6px 10px; display:flex; align-items:center; gap:8px;
+    z-index:5; flex:none;
+  }
+  .coinpill {
+    display:flex; align-items:center; gap:6px; background:#fff; color:#12306e;
+    border-radius:999px; padding:4px 12px 4px 5px; font-weight:900; font-size:17px;
+    box-shadow:0 2px 6px rgba(0,0,0,.25);
+  }
+  .coinpill .star-coin {
+    width:26px; height:26px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ffe27a, #ffb400 70%);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:15px; text-shadow:0 1px 2px rgba(0,0,0,.3);
+    box-shadow:inset 0 -2px 4px rgba(160,90,0,.45);
+  }
+  #logo { flex:1; text-align:center; line-height:.92; font-weight:900; letter-spacing:.5px; }
+  #logo .chi1 { color:#37e0c8; font-size:21px; display:block; }
+  #logo .chi2 { color:#ff8a75; font-size:21px; display:block; }
+  .topbtn {
+    width:38px; height:38px; border-radius:50%; background:#fff; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.25);
+  }
+  .topbtn svg { width:21px; height:21px; fill:#2f6bf0; }
+
+  /* ---------- scrollable track area ---------- */
+  /* stage: the track scrolls inside it, the tiles stay pinned on top of it */
+  #stage { flex:1; position:relative; z-index:1; min-height:0; }
+  #scroll { position:absolute; inset:0; overflow-y:auto; z-index:1; scrollbar-width:none; }
+  #scroll::-webkit-scrollbar { display:none; }
+  #content { position:relative; margin:0 auto; }
+  /* glowing violet beam, full height */
+  #trackline {
+    position:absolute; left:50%; top:0; bottom:0; width:36px; transform:translateX(-50%);
+    background:linear-gradient(90deg,
+      rgba(110,80,255,0) 0%, rgba(110,80,255,.28) 18%, rgba(132,104,255,.55) 38%,
+      #d9d0ff 46%, #ffffff 50%, #d9d0ff 54%,
+      rgba(132,104,255,.55) 62%, rgba(110,80,255,.28) 82%, rgba(110,80,255,0) 100%);
+    box-shadow:0 0 22px 6px rgba(118,84,255,.45);
+    -webkit-mask:linear-gradient(180deg, transparent 0, #000 30px, #000 100%);
+            mask:linear-gradient(180deg, transparent 0, #000 30px, #000 100%);
+  }
+  #trackline::before, #trackline::after {
+    content:""; position:absolute; top:0; bottom:0; width:2px; background:rgba(200,188,255,.75);
+    box-shadow:0 0 6px 1px rgba(150,120,255,.8);
+  }
+  #trackline::before { left:4px; }
+  #trackline::after  { right:4px; }
+  .station {
+    position:absolute; left:50%; transform:translate(-50%,-50%);
+    width:44px; height:44px; border-radius:50%; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-family:inherit; font-weight:900; font-size:15px; color:#e4defc;
+    background:#130f45; z-index:3;
+    box-shadow:0 0 0 2px #130f45, 0 4px 10px rgba(0,0,0,.55);
+    transition:top 1.5s cubic-bezier(.45,.05,.35,1);
+  }
+  .station .ring {
+    position:absolute; inset:0; border-radius:50%;
+    -webkit-mask:radial-gradient(circle, transparent 57%, #000 59%);
+            mask:radial-gradient(circle, transparent 57%, #000 59%);
+  }
+  .station .core {
+    width:31px; height:31px; border-radius:50%; background:#221a66;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.5);
+  }
+  .station.done { color:#baffcb; }
+  .station.done .core { background:#14532d; }
+  .station.now { color:#ffe9a8; }
+  .station.now .core { background:#6b4e00; box-shadow:0 0 14px 3px rgba(255,180,0,.85), inset 0 2px 5px rgba(0,0,0,.4); }
+  /* the last lesson: a golden planet, the prize at the top of the track */
+  .station.goal { width:78px; height:78px; background:radial-gradient(circle, rgba(255,214,90,.35), #130f45 70%); }
+  .station.goal .ring {
+    -webkit-mask:radial-gradient(circle, transparent 63%, #000 65%);
+            mask:radial-gradient(circle, transparent 63%, #000 65%);
+  }
+  .station.goal .planet { width:62px; height:62px; position:relative; z-index:1; filter:saturate(.35) brightness(.8); transition:filter .6s; }
+  .station.goal.now .planet, .station.goal.done .planet { filter:none; }
+  .station.goal.now { box-shadow:0 0 0 2px #130f45, 0 0 26px 8px rgba(255,196,60,.7); }
+  .station.goal.done { box-shadow:0 0 0 2px #130f45, 0 0 30px 10px rgba(255,214,90,.9); animation:prize 2.4s ease-in-out infinite alternate; }
+  @keyframes prize { to { box-shadow:0 0 0 2px #130f45, 0 0 40px 16px rgba(255,214,90,.95); } }
+  .station.goal .gnum {
+    position:absolute; bottom:-9px; left:50%; transform:translateX(-50%); z-index:2;
+    min-width:26px; height:20px; padding:0 6px; border-radius:10px; background:#130f45;
+    border:2px solid #ffc83d; color:#ffe9a8; font-size:12px; line-height:16px; text-align:center;
+  }
+  #rocket {
+    position:absolute; left:50%; width:42px; height:88px; z-index:4; top:0;
+    transform:translate(-50%,-50%);
+    transition:top 1.5s cubic-bezier(.45,.05,.35,1);
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,.4));
+    pointer-events:none;
+  }
+  #rocket img { position:absolute; inset:0; width:100%; height:100%; }
+  #rocket .flame { position:absolute; left:50%; top:94%; width:14px; height:26px; margin-left:-7px;
+    transform-origin:50% 0%; animation:flick .18s infinite alternate ease-in-out; }
+  @keyframes flick { from { transform:scaleY(.85); } to { transform:scaleY(1.15); } }
+  .spark {
+    position:absolute; width:8px; height:8px; z-index:3; pointer-events:none;
+    background:#ffe27a; clip-path:polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    animation:sparkfly .9s ease-out forwards;
+  }
+  @keyframes sparkfly { to { transform:translate(var(--dx), var(--dy)) scale(.3); opacity:0; } }
+
+  /* ---------- her tiles, her sizes ---------- */
+  .tilezone { position:absolute; top:50%; transform:translateY(-50%); width:128px;
+    display:flex; flex-direction:column; gap:12px; z-index:2; }
+  #zoneL { left:10px; }
+  #zoneR { right:10px; }
+  .tile {
+    background:#fff; border-radius:20px; border:none; cursor:pointer; width:128px;
+    padding:10px 4px 8px; display:flex; flex-direction:column; align-items:center; gap:3px;
+    box-shadow:0 4px 10px rgba(0,0,0,.28); position:relative; font-family:inherit;
+  }
+  .tile img.ticon { height:50px; max-width:88%; object-fit:contain; }
+  .tile .tname { font-size:15px; font-weight:800; color:#173a75; }
+  .tile:active { transform:scale(.97); }
+
+  /* ---------- bottom ---------- */
+  #menu {
+    margin:0 8px 8px; background:#f0f2f5; border-radius:22px; display:flex;
+    padding:7px 5px; z-index:5; flex:none;
+  }
+  .mitem {
+    flex:1; background:none; border:none; cursor:pointer; font-family:inherit;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    font-size:12px; font-weight:800; color:#54656f; padding:4px 0 3px; border-radius:16px;
+  }
+  .mitem svg { width:22px; height:22px; fill:#54656f; }
+  .mitem.active { background:#111b21; color:#fff; }
+  .mitem.active svg { fill:#fff; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="coinpill"><span class="star-coin">★</span><span id="coins">0</span></div>
+    <div id="logo" data-shell="Profile"><span class="chi1">chi</span><span class="chi2">chi</span></div>
+    <button class="topbtn" aria-label="Camera" data-shell="Photo words">
+      <svg viewBox="0 0 24 24"><path d="M9 3L7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 15.5A5.5 5.5 0 1 1 17.5 13 5.5 5.5 0 0 1 12 18.5zm0-2A3.5 3.5 0 1 0 8.5 13 3.5 3.5 0 0 0 12 16.5z"/></svg>
+    </button>
+    <button class="topbtn" aria-label="Settings" data-shell="Settings">
+      <svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3H9.1L8.7 6a7.6 7.6 0 0 0 1.7 1l-2.4-1-2 3.4L4.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 3h5.8l.4-3a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4L19.4 13zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg>
+    </button>
+  </div>
+
+  <div id="stage">
+    <div id="scroll">
+      <div id="content">
+        <div id="trackline"></div>
+        <div id="rocket"></div>
+      </div>
+    </div>
+    <!-- tiles are pinned: only the pathway scrolls -->
+    <div class="tilezone" id="zoneL"></div>
+    <div class="tilezone" id="zoneR"></div>
+  </div>
+
+  <div id="menu">
+    <button class="mitem" data-shell="Progress"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5z"/></svg>Progress</button>
+    <button class="mitem" data-shell="Contest"><svg viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5a2 2 0 0 0-2 2v1a5 5 0 0 0 5 5h.4A6 6 0 0 0 11 15.9V18H7a1 1 0 0 0 0 2h10a1 1 0 0 0 0-2h-4v-2.1a6 6 0 0 0 2.6-2.9H16a5 5 0 0 0 5-5V7a2 2 0 0 0-2-2zM5 8V7h2v4.5A3 3 0 0 1 5 8zm14 0a3 3 0 0 1-2 3.5V7h2v1z"/></svg>Contest</button>
+    <button class="mitem active" data-shell="Home"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3l9-8z"/></svg>Home</button>
+    <button class="mitem" data-shell="Team"><svg viewBox="0 0 24 24"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zM8 11a4 4 0 1 0-1.5-7.7A5.5 5.5 0 0 1 8 7a5.5 5.5 0 0 1-1.5 3.7A4 4 0 0 0 8 11zm8 2c-2.7 0-8 1.3-8 4v3h16v-3c0-2.7-5.3-4-8-4zm-8.2.4C6.4 13.1 2 14.2 2 17v3h4v-3a4.6 4.6 0 0 1 1.8-3.6z"/></svg>Team</button>
+    <button class="mitem" data-shell="Roadmap"><svg viewBox="0 0 24 24"><path d="M4 20V10h3.5v10H4zm6.25 0V4H14v16h-3.75zM16.5 20v-7H20v7h-3.5z"/></svg>Roadmap</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================================================================
+   Rocket Home (test page)
+   State rule: this page stores NOTHING of its own. Everything is
+   read from the app's own state, at load and again whenever it
+   changes (storage event / page shown again / tab focused):
+     - cam_prog        : { lessonKey: {step, done, steps:{n:1}} }
+     - parlons:stars   : { balance, earnedTotal }
+   An app reset clears those keys, so the rocket returns to zero.
+   Curriculum = the app shell's own var T (/index.html), every
+   dossier of the level flattened in order: discs 1..N, numbered
+   from the BOTTOM up.
+   Each disc's ring has one segment per step of THAT lesson (its
+   own page's var STN); filled segments = completed steps.
+   Rocket: it has its own slot on the track. Slot 0 is the launch
+   point at the very bottom, below disc 1. After k finished lessons
+   it sits in slot k, between disc k and disc k+1 (discs above it
+   sit one slot higher, as in her sample, so no disc is covered).
+   Each finished lesson moves it up one disc.
+   Sizes are Asra's own (tiles, discs, rocket, bars).
+   ================================================================ */
+
+var LEVEL = "a1";
+
+/* EMBED: Rocket Home is shown by the app (/index.html) on top of its own Home.
+   Then every top-bar, menu and tile button hands the tap to the app's real
+   button (the app does the rest), and lesson pages open in the whole window. */
+var EMBED = window.top !== window;
+function toShell(label) {
+  if (EMBED) { try { window.parent.postMessage({ rocketHome: "tap", label: label }, location.origin); } catch (e) {} }
+}
+function openPage(url) {
+  try { if (EMBED) { window.top.location.href = url; return; } } catch (e) {}
+  location.href = url;
+}
+document.addEventListener("click", function (e) {
+  var el = e.target.closest && e.target.closest("[data-shell]");
+  if (el && el.getAttribute("data-shell") !== "Home") toShell(el.getAttribute("data-shell"));
+});
+var IS_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+
+function lsJSON(key, dflt) {
+  try { var v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? dflt : v; }
+  catch (e) { return dflt; }
+}
+
+var FALLBACK_T = { a1: [[
+  {i:1,t:"Bonjour !",s:"Greet and be polite",dir:"lesson-a1-a1-01",key:"v3-a1-a1-01"},
+  {i:2,t:"Je suis Asra",s:"Introduce yourself",dir:"lesson-a1-a1-02",key:"v3-a1-a1-02"},
+  {i:3,t:"Ça s'écrit comment ?",s:"Fill in a form, être and avoir",dir:"lesson-a1-a1-06",key:"v3-a1-a1-06"},
+  {i:4,t:"J'ai vingt ans",s:"Say your age",dir:"lesson-a1-new-01",key:"v4-a1-new-01"},
+  {i:5,t:"Je viens de Toronto",s:"Say where you come from and where you live",dir:"lesson-a1-new-02",key:"v4-a1-new-02"},
+  {i:6,t:"Je suis étudiante",s:"Say what you do",dir:"lesson-a1-new-03",key:"v4-a1-new-03"},
+  {i:7,t:"Je remplis un formulaire",s:"Fill in a simple form",dir:"lesson-a1-new-04",key:"v4-a1-new-04"},
+  {i:8,t:"Pourquoi j'apprends le français",s:"Say why you learn French",dir:"lesson-a1-a1-05",key:"v3-a1-a1-05"}
+]]};
+var STD_STEPS = 8;
+
+function extractT(html) {
+  var i = html.indexOf("var T=");
+  if (i < 0) return null;
+  var start = html.indexOf("{", i), depth = 0, j = start;
+  for (; j < html.length; j++) {
+    if (html[j] === "{") depth++;
+    else if (html[j] === "}") { depth--; if (!depth) break; }
+  }
+  try { return JSON.parse(html.slice(start, j + 1)); } catch (e) { return null; }
+}
+function fetchText(url) {
+  return fetch(url, { credentials: "same-origin" }).then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    return r.text();
+  });
+}
+
+/* her rocket artwork (red rocket from launch-spaceships-rockets-outer-space.eps):
+   the rocket alone, its glow layer and background deleted in Illustrator, turned
+   upright; + a small animated exhaust flame */
+var ROCKET_HTML =
+  '<svg class="flame" viewBox="0 0 14 26"><path d="M7 0 C1 7 2 17 7 26 C12 17 13 7 7 0Z" fill="#ff9d2e"/>' +
+  '<path d="M7 3 C4 8 4.5 14 7 19 C9.5 14 10 8 7 3Z" fill="#ffe066"/></svg>' +
+  '<img src="/rocket-home/rocket.png" alt="">';
+
+var PLANET_SVG =
+  '<svg class="planet" viewBox="0 0 64 64">' +
+  '<defs><radialGradient id="pg" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/>' +
+  '<stop offset=".45" stop-color="#ffc83d"/><stop offset="1" stop-color="#d97a00"/></radialGradient>' +
+  '<linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#fff"/>' +
+  '<stop offset="1" stop-color="#ffb02e"/></linearGradient></defs>' +
+  '<path d="M6 40 C-2 32 22 20 40 17 C58 14 68 20 58 27" fill="none" stroke="url(#rg)" stroke-width="4" stroke-linecap="round" opacity=".85"/>' +
+  '<circle cx="32" cy="32" r="18" fill="url(#pg)"/>' +
+  '<path d="M20 25 C26 23 36 24 46 29" stroke="#e59a12" stroke-width="2.5" fill="none" opacity=".55"/>' +
+  '<path d="M16 35 C24 37 38 37 48 33" stroke="#e59a12" stroke-width="2" fill="none" opacity=".45"/>' +
+  '<path d="M58 27 C66 34 44 44 30 46 C14 48 2 46 6 40" fill="none" stroke="url(#rg)" stroke-width="4" stroke-linecap="round"/>' +
+  '<path d="M32 24 l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#fff" opacity=".95"/>' +
+  '<path d="M52 8 l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z M11 14 l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#fff"/>' +
+  '</svg>';
+
+/* her own tile artwork, from the app's assets */
+var ICONS = {
+  "Listening":  "/assets/home-v6-listening-6wpg6ncb.png",
+  "Reading":    "/assets/home-v6-reading-sfcyhfw0.png",
+  "Writing":    "/assets/home-v6-writing-44f92b51.png",
+  "Speaking":   "/assets/home-v6-speaking-ph0ctqff.png",
+  "Flashcards": "/assets/home-v6-flashcards-02dc1c6b.png",
+  "Grammar":    "/assets/home-v6-grammar-0cw9f3ma.png",
+  "Practice":   "/assets/home-v6-practice-75q0cbf8.png",
+  "Games":      "/rocket-home/games.png"
+};
+var LEFT_TILES  = ["Listening", "Reading", "Writing", "Speaking"];
+var RIGHT_TILES = ["Flashcards", "Grammar", "Practice", "Games"];
+
+
+var SPACING = 74, PAD_TOP = 130, PAD_BOT = 58, GOAL_GAP = 30;
+
+function starfield() {
+  var app = document.getElementById("app");
+  for (var i = 0; i < 70; i++) {
+    var s = document.createElement("span");
+    var sparkle = i % 9 === 0;
+    s.className = "star" + (sparkle ? " sp" : "") + (i % 4 === 0 ? " tw" : "");
+    var sz = sparkle ? (Math.random() * 5 + 7).toFixed(1) : (Math.random() * 2 + 0.8).toFixed(1);
+    s.style.width = s.style.height = sz + "px";
+    s.style.left = (Math.random() * 100).toFixed(1) + "%";
+    s.style.top = (Math.random() * 100).toFixed(1) + "%";
+    s.style.opacity = (Math.random() * 0.5 + 0.3).toFixed(2);
+    s.style.animationDelay = (Math.random() * 3).toFixed(2) + "s";
+    app.appendChild(s);
+  }
+}
+
+/* ring divided into the lesson's steps; filled = steps done */
+function ringGradient(total, filled, state) {
+  var seg = 360 / total, gap = Math.min(7, seg * 0.22), parts = [];
+  for (var i = 0; i < total; i++) {
+    var col;
+    if (state === "done") col = "#37d461";
+    else if (state === "now") col = i < filled ? "#37d461" : "#ffb400";
+    else col = i < filled ? "#37d461" : "#8f89b8";
+    var a0 = (i * seg).toFixed(1), a1 = ((i + 1) * seg - gap).toFixed(1);
+    parts.push(col + " " + a0 + "deg " + a1 + "deg", "transparent " + a1 + "deg " + ((i + 1) * seg).toFixed(1) + "deg");
+  }
+  return "conic-gradient(from -90deg, " + parts.join(", ") + ")";
+}
+
+/* number of steps of one lesson, read from its own page */
+function stepCountOf(html) {
+  var m = /var STN=(\[[^\]]*\])/.exec(html);
+  if (m) { try { var a = JSON.parse(m[1].replace(/'/g, '"')); if (a.length) return a.length; } catch (e) {} }
+  m = /SNAMES=\{([^}]*)\}/.exec(html);
+  if (m) { var n = (m[1].match(/\d+\s*:/g) || []).length; if (n) return n; }
+  return STD_STEPS;
+}
+
+var L = null;   /* in-memory only: lessons, disc elements, last shown state */
+
+function readState() {
+  var prog = lsJSON("cam_prog", {});
+  if (typeof prog !== "object" || Array.isArray(prog)) prog = {};
+  var done = 0, curIdx = -1;
+  L.lessons.forEach(function (l, i) {
+    var r = prog[l.key];
+    if (r && r.done) done++;
+    else if (curIdx < 0) curIdx = i;
+  });
+  return { prog: prog, done: done, curIdx: curIdx };   /* curIdx -1 = level finished */
+}
+
+/* y (in content px) of track slot p, p = 0 at the very bottom */
+function ySlot(p) { return L.H - PAD_BOT - p * SPACING; }
+/* with the rocket in slot k: discs 1..k below it, discs k+1..N above it */
+/* the last lesson is the planet: always at the very top, with extra room under it */
+function yGoal() { return ySlot(L.lessons.length) - GOAL_GAP; }
+function yDisc(i, k) { return i === L.lessons.length - 1 ? yGoal() : ySlot(i < k ? i : i + 1); }
+/* all lessons finished: the rocket lands on top of the planet */
+function yRocket(k) { return k >= L.lessons.length ? yGoal() - 50 : ySlot(k); }
+
+function paint(st) {
+  document.getElementById("coins").textContent =
+    (+(lsJSON("parlons:stars", {}) || {}).balance || 0).toLocaleString("en-US");
+  L.lessons.forEach(function (l, idx) {
+    var r = st.prog[l.key] || {};
+    var total = L.steps[idx];
+    var filled = Object.keys(r.steps || {}).filter(function (n) { return +n >= 1 && +n <= total; }).length;
+    if (r.done) filled = total;
+    var state = r.done ? "done" : (idx === st.curIdx ? "now" : "todo");
+    var d = L.discs[idx];
+    d.className = "station " + state + (idx === L.lessons.length - 1 ? " goal" : "");
+    d.querySelector(".ring").style.background = ringGradient(total, filled, state);
+  });
+}
+
+function placeRocket(k, animate) {
+  L.discs.forEach(function (d, i) {
+    d.style.transition = animate ? "" : "none";
+    d.style.top = yDisc(i, k) + "px";
+  });
+  var rocket = document.getElementById("rocket");
+  rocket.style.transition = animate ? "" : "none";
+  rocket.style.top = yRocket(k) + "px";
+  rocket.setAttribute("data-slot", k);
+}
+
+function burst(y) {
+  var content = document.getElementById("content");
+  for (var i = 0; i < 10; i++) {
+    var sp = document.createElement("span");
+    sp.className = "spark";
+    sp.style.left = "calc(50% + " + (Math.random() * 30 - 15) + "px)";
+    sp.style.top = y + "px";
+    sp.style.setProperty("--dx", (Math.random() * 110 - 55) + "px");
+    sp.style.setProperty("--dy", (Math.random() * 110 - 55) + "px");
+    content.appendChild(sp);
+    (function (el) { setTimeout(function () { el.remove(); }, 950); })(sp);
+  }
+}
+
+function scrollToRocket(k, smooth) {
+  var sc = document.getElementById("scroll");
+  var t = Math.max(0, yRocket(k) - sc.clientHeight * 0.55);
+  if (smooth && sc.scrollTo) sc.scrollTo({ top: t, behavior: "smooth" });
+  else sc.scrollTop = t;
+}
+
+/* move the rocket from slot `from` to slot `to` */
+function flyTo(from, to) {
+  placeRocket(from, false);
+  void document.getElementById("rocket").offsetHeight;   /* commit the start position */
+  setTimeout(function () {
+    placeRocket(to, true);
+    if (to > from) setTimeout(function () { burst(yDisc(to - 1, to)); }, 1500);
+  }, 40);
+  L.shown = to;
+}
+
+function build(lessons, steps) {
+  L = { lessons: lessons, steps: steps, discs: [], shown: 0 };
+  var sc = document.getElementById("scroll");
+  var content = document.getElementById("content");
+  L.H = Math.max(PAD_TOP + PAD_BOT + lessons.length * SPACING, sc.clientHeight);   /* N discs + rocket slot = N+1 slots */
+  content.style.height = L.H + "px";
+
+  /* ---- discs, 1 at the bottom ---- */
+  lessons.forEach(function (l, idx) {
+    var d = document.createElement("button");
+    d.title = (idx + 1) + ". " + l.t + " (" + steps[idx] + " steps)";
+    d.setAttribute("data-lesson", idx + 1);
+    d.setAttribute("data-steps", steps[idx]);
+    d.innerHTML = idx === lessons.length - 1
+      ? '<span class="ring"></span>' + PLANET_SVG + '<span class="gnum">' + (idx + 1) + '</span>'
+      : '<span class="ring"></span><span class="core">' + (idx + 1) + '</span>';
+    d.addEventListener("click", function () { openPage("/" + l.dir + "/#start"); });
+    content.appendChild(d);
+    L.discs.push(d);
+  });
+
+  /* ---- tiles: her tiles, icon + name only ---- */
+  function tile(name) {
+    var b = document.createElement("button");
+    b.className = "tile";
+    b.innerHTML = '<img class="ticon" src="' + ICONS[name] + '" alt=""><span class="tname">' + name + '</span>';
+    b.addEventListener("click", function () {
+      if (EMBED) { toShell(name); return; }   /* in the app: the app's own tile does its usual job */
+      var st = readState();
+      var l = lessons[st.curIdx >= 0 ? st.curIdx : lessons.length - 1];
+      openPage("/" + l.dir + "/#start");
+    });
+    return b;
+  }
+  var zoneL = document.getElementById("zoneL"), zoneR = document.getElementById("zoneR");
+  LEFT_TILES.forEach(function (n) { zoneL.appendChild(tile(n)); });
+  RIGHT_TILES.forEach(function (n) { zoneR.appendChild(tile(n)); });
+  /* a swipe or wheel that starts on a pinned tile still scrolls the pathway */
+  [zoneL, zoneR].forEach(function (z) {
+    var y0 = null, moved = false;
+    z.addEventListener("wheel", function (e) { sc.scrollTop += e.deltaY; e.preventDefault(); }, { passive: false });
+    z.addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; moved = false; }, { passive: true });
+    z.addEventListener("touchmove", function (e) {
+      if (y0 == null) return;
+      var y = e.touches[0].clientY;
+      if (Math.abs(y - y0) > 4) moved = true;
+      sc.scrollTop -= y - y0; y0 = y; e.preventDefault();
+    }, { passive: false });
+    z.addEventListener("touchend", function () { y0 = null; });
+    z.addEventListener("click", function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  });
+
+  document.getElementById("rocket").innerHTML = ROCKET_HTML;
+
+  /* ---- first paint: the rocket lifts off from the slot below its place ---- */
+  var st = readState();
+  paint(st);
+  scrollToRocket(st.done, false);
+  flyTo(Math.max(0, st.done - 1), st.done);
+
+  /* ---- follow the app's state live: rocket moves when a lesson is finished,
+          and drops back to zero when the app is reset ---- */
+  function refresh() {
+    var s = readState();
+    paint(s);
+    if (s.done !== L.shown) { scrollToRocket(s.done, true); flyTo(L.shown, s.done); }
+  }
+  window.addEventListener("storage", function (e) {
+    if (e.key === null || e.key === "cam_prog" || e.key === "parlons:stars") refresh();
+  });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) refresh(); });
+  window.addEventListener("focus", refresh);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+  window.rocketHomeRefresh = refresh;
+  /* iOS can report the safe areas after first paint: when the track area changes
+     size, bring the rocket back into view (until the user scrolls themselves) */
+  var userScrolled = false;
+  ["wheel", "touchstart"].forEach(function (ev) { sc.addEventListener(ev, function () { userScrolled = true; }, { passive: true }); });
+  if (window.ResizeObserver) new ResizeObserver(function () { if (!userScrolled) scrollToRocket(L.shown, false); }).observe(sc);   /* the app shell may call this after it writes cam_prog */
+}
+
+/* localhost-only test hooks (they write only the app's own keys):
+   ?seed=N marks the first N lessons finished, ?reset=1 clears progress */
+function testHooks(lessons) {
+  if (!IS_LOCAL) return;
+  var q = new URLSearchParams(location.search);
+  if (q.has("seed")) {
+    var n = Math.max(0, Math.min(lessons.length, parseInt(q.get("seed"), 10) || 0)), p = {};
+    lessons.slice(0, n).forEach(function (l) { p[l.key] = { step: 0, done: true, steps: { 1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1 } }; });
+    if (n < lessons.length) p[lessons[n].key] = { step: 3, done: false, steps: { 1:1, 2:1 } };
+    localStorage.setItem("cam_prog", JSON.stringify(p));
+    localStorage.setItem("parlons:stars", JSON.stringify({ balance: 10 * n, earnedTotal: 10 * n }));
+  }
+  if (q.has("reset")) {
+    localStorage.removeItem("cam_prog");
+    localStorage.removeItem("parlons:stars");
+  }
+}
+
+/* scale the 440 x 956 design (iPhone 18 Pro Max) to the phone: fit the width;
+   on very short or very wide screens fit the height instead (min 700 design px
+   tall). The safe areas (Dynamic Island, home bar) are taken off first. */
+var DESIGN_W = 440, MIN_H = 700;
+function fitPhone() {
+  var cs = getComputedStyle(document.body);
+  var w = window.innerWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  var h = window.innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  if (!(w > 0 && h > 0)) return;   /* hidden (e.g. inside the app before Home shows): size later */
+  var s = Math.min(w / DESIGN_W, h / MIN_H);
+  var app = document.getElementById("app");
+  app.style.zoom = s;
+  app.style.setProperty("--s", s);   /* height follows the safe areas in CSS, even when iOS reports them late */
+}
+fitPhone();
+window.addEventListener("load", fitPhone);
+if (window.ResizeObserver) new ResizeObserver(function () { fitPhone(); }).observe(document.documentElement);
+window.addEventListener("resize", function () {
+  fitPhone();
+  if (L) scrollToRocket(L.shown, false);
+});
+
+function init() {
+  starfield();
+  /* curriculum: the app shell's var T. When Rocket Home IS the app's main page
+     the shell's T is already on this page; otherwise read it from /index.html */
+  var shellT = (typeof window.T === "object" && window.T && window.T[LEVEL]) ? Promise.resolve(window.T)
+    : fetchText("/index.html").then(extractT).catch(function () { return null; });
+  shellT.then(function (T) {
+    var raw = (T && T[LEVEL]) || FALLBACK_T[LEVEL];
+    var lessons = [];
+    raw.forEach(function (dossier, di) {
+      dossier.forEach(function (l) { lessons.push({ t: l.t, dir: l.dir, key: l.key, dossier: di + 1 }); });
+    });
+    testHooks(lessons);
+    return Promise.all(lessons.map(function (l) {
+      return fetchText("/" + l.dir + "/").then(stepCountOf).catch(function () { return STD_STEPS; });
+    })).then(function (steps) { build(lessons, steps); });
+  });
+}
+init();
+</script>
+</body>
+</html>

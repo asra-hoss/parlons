@@ -1332,5 +1332,66 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
   setInterval(tick,1000);tick();
 })();
 </script>
+<!-- Rocket Home: shown on top of the app's own Home screen (added Dec 5 2026).
+     The app itself is unchanged underneath: whenever its Home is on screen,
+     Rocket Home covers it; Rocket Home's tiles, menu, camera and settings press
+     the app's real buttons, so every other screen keeps working as before.
+     To turn Rocket Home off, delete this block. -->
+<style>
+  #rh-layer { position:fixed; inset:0; z-index:2147483000; display:none;
+    background:radial-gradient(130% 80% at 50% 8%, #3b2596 0%, #261a78 34%, #17135a 66%, #0c0b38 100%); }
+  #rh-layer.on { display:block; }
+  /* full screen: Rocket Home keeps clear of the Dynamic Island and home bar itself
+     (iOS passes the safe areas into the frame) */
+  #rh-layer iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
+</style>
+<div id="rh-layer" aria-hidden="true"><iframe src="/rocket-home/" title="Home"></iframe></div>
+<script>
+(function () {
+  var layer = document.getElementById("rh-layer");
+  var frame = layer.querySelector("iframe");
+  function visible(el) { return !!(el && el.offsetParent !== null); }
+  function btn(label, last) {
+    var all = [].filter.call(document.querySelectorAll('button[aria-label="' + label + '"]'), visible);
+    return last ? all[all.length - 1] : all[0];
+  }
+  /* the app's own Home is on screen: its Home background picture and its Home menu button are shown */
+  function appHomeShown() {
+    var bg = [].some.call(document.images, function (i) { return /home-v6-bg/.test(i.src) && visible(i); });
+    return bg && visible(btn("Home"));
+  }
+  var shown = false, waitLeave = 0;
+  function sync() {
+    var want = appHomeShown();
+    /* after handing a tap to the app, stay hidden until the app has left its Home
+       (or 2.5 s pass with nothing opened), so nothing the app opens is covered */
+    if (waitLeave) { if (!want || Date.now() - waitLeave > 2500) waitLeave = 0; else want = false; }
+    if (want === shown) return;
+    shown = want;
+    layer.classList.toggle("on", want);
+    layer.setAttribute("aria-hidden", want ? "false" : "true");
+    if (want) { try {
+      var w = frame.contentWindow;
+      w.fitPhone && w.fitPhone();            /* it was hidden: size it to the screen now */
+      w.rocketHomeRefresh && w.rocketHomeRefresh();
+    } catch (e) {} }
+  }
+  new MutationObserver(sync).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "src"] });
+  setInterval(sync, 400);
+  sync();
+  /* a tap in Rocket Home: press the app's real button for it */
+  var MAP = { "Photo words": ["Photo words"], "Settings": ["Profile", true], "Profile": ["Profile"] };
+  window.addEventListener("message", function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.rocketHome !== "tap") return;
+    var m = MAP[e.data.label] || [e.data.label];
+    var b = btn(m[0], m[1]);
+    if (!b) return;
+    layer.classList.remove("on"); shown = false; waitLeave = Date.now();
+    b.click();
+    setTimeout(sync, 50);
+  });
+})();
+</script>
+
 </body>
 </html>
