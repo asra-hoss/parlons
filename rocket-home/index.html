@@ -20,9 +20,13 @@
   #app { --s:1; width:440px; flex:none;
     /* screen height minus the iPhone safe areas, in design px (zoom = --s) */
     height:calc((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / var(--s)); display:flex; flex-direction:column; position:relative; overflow:hidden; }
-  .star { position:absolute; border-radius:50%; background:#e6e0ff; pointer-events:none; z-index:0; }
-  .star.sp { border-radius:0; background:#b9a6ff;
-    clip-path:polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+  /* stars as in her track-style.jpg: tiny white and pale-lilac dots, and lilac
+     4-point sparkles with thin, curved (pinched-in) arms */
+  .star { position:absolute; border-radius:50%; background:#fff; pointer-events:none; z-index:0; }
+  .star.li { background:#d9b0ff; }
+  .star.sp { border-radius:0; background:#c590ff;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C53 38 62 47 100 50C62 53 53 62 50 100C47 62 38 53 0 50C38 47 47 38 50 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C53 38 62 47 100 50C62 53 53 62 50 100C47 62 38 53 0 50C38 47 47 38 50 0Z'/%3E%3C/svg%3E") center / contain no-repeat; }
   .star.tw { animation:tw 3.2s ease-in-out infinite alternate; }
   @keyframes tw { from { opacity:.25; } to { opacity:.9; } }
 
@@ -317,7 +321,7 @@ function starfield() {
   for (var i = 0; i < 70; i++) {
     var s = document.createElement("span");
     var sparkle = i % 9 === 0;
-    s.className = "star" + (sparkle ? " sp" : "") + (i % 4 === 0 ? " tw" : "");
+    s.className = "star" + (sparkle ? " sp" : (i % 3 === 1 ? " li" : "")) + (i % 4 === 0 ? " tw" : "");
     var sz = sparkle ? (Math.random() * 5 + 7).toFixed(1) : (Math.random() * 2 + 0.8).toFixed(1);
     s.style.width = s.style.height = sz + "px";
     s.style.left = (Math.random() * 100).toFixed(1) + "%";
