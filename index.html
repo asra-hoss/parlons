@@ -1363,8 +1363,30 @@ html.cl-cap .hatch-space-root .min-h-screen:not([data-cl-trk]):not([data-cl-phot
   var layer = document.getElementById("rh-layer");
   var frame = layer.querySelector("iframe");
   function visible(el) { return !!(el && el.offsetParent !== null); }
+  /* the app translates its button labels (Persian, Spanish, Russian, Hindi, Arabic): accept each
+     English label in every UI language, else nothing happens outside English (Asra, Dec 6) */
+  var TR = {
+    "Listening": ["شنیداری","Escuchar","Слушание","सुनना","الاستماع"],
+    "Reading": ["خواندن","Lectura","Чтение","पढ़ना","القراءة"],
+    "Writing": ["نوشتن","Escritura","Письмо","लेखन","الكتابة"],
+    "Speaking": ["گفتاری","Conversación","Говорение","बोलना","المحادثة"],
+    "Flashcards": ["فلش\u200cکارت","Tarjetas","Карточки","फ़्लैशकार्ड","بطاقات"],
+    "Grammar": ["گرامر","Gramática","Грамматика","व्याकरण","القواعد"],
+    "Practice": ["تمرین","Práctica","Практика","प्रैक्टिस","التدريب"],
+    "Exercises": ["تمرین\u200cها","Ejercicios","Упражнения","अभ्यास","التمارين"],
+    "Progress": ["پیشرفت","Progreso","Прогресс","प्रगति","التقدم"],
+    "Team": ["تیم","Equipo","Команда","टीम","الفريق"],
+    "Home": ["خانه","Inicio","Главная","होम","الرئيسية"],
+    "Contest": ["مسابقه","Concurso","Конкурс","प्रतियोगिता","المسابقة"],
+    "Lessons": ["درس\u200cها","Lecciones","Уроки","पाठ","الدروس"],
+    "Profile": ["پروفایل","Perfil","Профиль","प्रोफ़ाइल","الملف الشخصي"],
+    "Roadmap": ["نقشه راه","Ruta","Маршрут","रोडमैप","خارطة الطريق"]
+  };
+  window.__clTR = TR;
   function btn(label, last) {
-    var all = [].filter.call(document.querySelectorAll('button[aria-label="' + label + '"]'), visible);
+    var names = [label].concat(TR[label] || []), all = [];
+    for (var k = 0; k < names.length && !all.length; k++)
+      all = [].filter.call(document.querySelectorAll('button[aria-label="' + names[k] + '"]'), visible);
     return last ? all[all.length - 1] : all[0];
   }
   /* the app's own Home is on screen: its Home background picture and its Home menu button are shown */
@@ -1440,7 +1462,7 @@ html.cl-cap .hatch-space-root .min-h-screen:not([data-cl-trk]):not([data-cl-phot
   #rh-nav { position:fixed; left:0; right:0; bottom:0; z-index:2147483100; display:none; justify-content:center;
     padding:0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     pointer-events:none; }
-  #rh-nav.on { display:flex; }
+  #rh-nav.on { display:flex; background:var(--rh-strip, var(--bg, #fff)); pointer-events:auto; }   /* no page content under or beside the floating menu (Asra, Dec 6) */
   #rh-nav .rh-box { width:440px; flex:none; pointer-events:auto; color:#fff; }
   #rh-nav .rh-box, #rh-nav .rh-box * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body.rh-nav-on nav[aria-label="App"] { visibility:hidden !important; }
@@ -1563,6 +1585,12 @@ html.cl-cap .hatch-space-root .min-h-screen:not([data-cl-trk]):not([data-cl-phot
   });
   document.body.appendChild(setBack);
 
+  /* the app's menu button for a screen, in whatever UI language the app is shown (see __clTR) */
+  function clNavSel(label) {
+    return [label].concat((window.__clTR || {})[label] || []).map(function (n) {
+      return 'nav[aria-label="App"] button[aria-label="' + n + '"]';
+    }).join(",");
+  }
   function sync() {
     setBack.style.display = (!layer.classList.contains("on") && settingsPage()) ? "flex" : "none";
     var pf = progressFrame();
@@ -1574,9 +1602,26 @@ html.cl-cap .hatch-space-root .min-h-screen:not([data-cl-trk]):not([data-cl-phot
     document.body.classList.toggle("rh-nav-sub", want && !pf && !n);
     if (!want) return;
     fit();
+    /* the strip behind the menu takes the colour of the page just above it */
+    try {
+      var mt = box.getBoundingClientRect().top - 2, el = null, col = "";
+      [].some.call(document.elementsFromPoint(innerWidth / 2, Math.max(0, mt)), function (x) {
+        if (wrap.contains(x)) return false;
+        for (var y = x; y && y !== document.documentElement; y = y.parentElement) {
+          var c = getComputedStyle(y).backgroundColor;
+          if (c && c !== "transparent" && !/rgba\([^)]*,\s*0\)$/.test(c)) { col = c; return true; }
+        }
+        return false;
+      });
+      if (col && wrap.style.getPropertyValue("--rh-strip") !== col) wrap.style.setProperty("--rh-strip", col);
+    } catch (e) {}
     var label = "";
     if (pf) { hideFrameMenu(pf); label = "Progress"; }
-    else if (n) { var cur = n.querySelector('[aria-current="page"]'); label = cur ? cur.getAttribute("aria-label") : ""; }
+    else if (n) {
+      var cur = n.querySelector('[aria-current="page"]'); label = cur ? cur.getAttribute("aria-label") : "";
+      var TRm = window.__clTR || {};
+      for (var en in TRm) if (TRm[en].indexOf(label) > -1) { label = en; break; }
+    }
     else if (sp) label = "Roadmap";
     /* on Settings / Photo words no menu item is lit (they are not menu screens) */
     [].forEach.call(box.querySelectorAll(".mitem"), function (b) {
@@ -1600,7 +1645,7 @@ html.cl-cap .hatch-space-root .min-h-screen:not([data-cl-trk]):not([data-cl-phot
         })[0];
       } catch (err) {}
     }
-    if (!t) t = document.querySelector('nav[aria-label="App"] button[aria-label="' + label + '"]');
+    if (!t) t = document.querySelector(clNavSel(label));
     if (!t && !pf && studyPlanPage()) {
       /* on the Study plan page: its Back button returns to the app's screens,
          then the chosen screen opens the same way a Rocket Home tap does */
@@ -1609,7 +1654,7 @@ html.cl-cap .hatch-space-root .min-h-screen:not([data-cl-trk]):not([data-cl-phot
       if (back) back.click();
       var tries2 = 0, iv2 = setInterval(function () {
         tries2++;
-        if (document.querySelector('nav[aria-label="App"] button[aria-label="' + label + '"]')) {
+        if (document.querySelector(clNavSel(label))) {
           clearInterval(iv2);
           window.postMessage({ rocketHome: "tap", label: label }, location.origin);
         } else if (tries2 > 30) clearInterval(iv2);
@@ -1625,7 +1670,7 @@ html.cl-cap .hatch-space-root .min-h-screen:not([data-cl-trk]):not([data-cl-phot
       if (label !== "Home") {
         var tries = 0, iv = setInterval(function () {
           tries++;
-          if (document.querySelector('nav[aria-label="App"] button[aria-label="' + label + '"]')) {
+          if (document.querySelector(clNavSel(label))) {
             clearInterval(iv);
             window.postMessage({ rocketHome: "tap", label: label }, location.origin);
           } else if (tries > 30) clearInterval(iv);
