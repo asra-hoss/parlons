@@ -632,7 +632,7 @@ window.addEventListener("pageshow", function (e) { if (e.persisted) refresh(); }
 window.addEventListener("focus", refresh);
 document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
 /* the app shell calls this each time Rocket Home is shown again */
-window.rocketHomeRefresh = function () { refresh(); };
+window.rocketHomeRefresh = function () { userScrolled = false; refresh(); requestAnimationFrame(scrollToCurrent); };
 
 /* scale the 440 x 956 design (iPhone 18 Pro Max) to the phone */
 var DESIGN_W = 440, MIN_H = 700;
@@ -656,9 +656,16 @@ window.addEventListener("load", function () { fitNow(); });
 if (window.ResizeObserver) new ResizeObserver(function () { fitNow(); }).observe(document.documentElement);
 window.addEventListener("resize", fitNow);
 /* inside the app Rocket Home starts hidden: once the path area gets its real size, draw again so the current lesson is in view */
+/* iOS reports the safe areas (home bar) after the first paint, which makes the path area
+   shorter: until the learner scrolls, keep the current lesson in view whenever it resizes */
+var userScrolled = false;
+["touchstart", "wheel"].forEach(function (ev) {
+  document.getElementById("path").addEventListener(ev, function () { userScrolled = true; }, { passive: true });
+});
 if (window.ResizeObserver) new ResizeObserver(function () {
   var p = document.getElementById("path");
-  if (p.clientHeight > 0 && !shownOnce && T) { shownOnce = true; render(true); }
+  if (p.clientHeight > 0 && !shownOnce && T) { shownOnce = true; render(true); return; }
+  if (p.clientHeight > 0 && !userScrolled) scrollToCurrent();
 }).observe(document.getElementById("path"));
 
 function init() {
