@@ -1230,7 +1230,13 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
 <script id="chichilang-tracker-fit2-js">
 (function(){
   var H=document.documentElement;
-  function cap(){try{if(window.Capacitor&&(!window.Capacitor.isNativePlatform||window.Capacitor.isNativePlatform()))H.classList.add('cl-cap');}catch(e){}}
+  function cap(){try{
+    if(window.Capacitor&&(!window.Capacitor.isNativePlatform||window.Capacitor.isNativePlatform()))H.classList.add('cl-cap');
+    /* the iPhone app is now a plain web view (no Capacitor, Dec 2026): iOS web views say iPhone/iPad
+       but, unlike Safari and the other browsers, carry no "Safari/" in their user agent */
+    var ua=navigator.userAgent||'';
+    if(/\b(iPhone|iPad|iPod)\b/.test(ua)&&!/Safari\//.test(ua))H.classList.add('cl-cap');
+  }catch(e){}}
   cap();
   /* which skill tile opened the next page (image name, so it works in every UI language) */
   var pending=null,pendingAt=0;
@@ -1308,6 +1314,12 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
   /* saved photos: same treatment, under the word list */
   html.cl-photo-on [data-cl-photo="1"]>.mx-auto>section{flex:0 1 auto;min-height:0;overflow-y:auto;margin-top:16px!important}
 }
+</style>
+<style id="chichilang-safe-top">
+/* iPhone app: the app's own pages (Photo words before a photo, Settings, Grammar, Speaking, ...)
+   started under the status bar, so their top bar could not be tapped (Asra, Dec 6). Pages a
+   tracker rule already pads (data-cl-trk / data-cl-photo) are left alone. */
+html.cl-cap .hatch-space-root .min-h-screen:not([data-cl-trk]):not([data-cl-photo]) > .mx-auto.pt-6:not([data-cl-trk]):not([data-cl-photo]){padding-top:calc(24px + var(--cl-sat,0px))!important}
 </style>
 <script id="chichilang-photo-fit-js">
 (function(){
