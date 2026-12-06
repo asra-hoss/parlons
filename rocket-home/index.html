@@ -179,27 +179,26 @@
     font:400 22px "Luckiest Guy",sans-serif; letter-spacing:.5px; box-shadow:0 5px 0 #D9472A; cursor:pointer; }
   .asklater { display:block; width:100%; margin-top:8px; border:0; background:none; padding:10px 0; color:#8A7D70; font:800 15px "Baloo 2",sans-serif; cursor:pointer; }
   .askgo:focus-visible, .asklater:focus-visible { outline:3px solid #1FB5A0; outline-offset:2px; }
-  /* the bottom menu is docked: joined to the lesson area above it and to the bottom edge of the
-     screen, reaching under the iPhone home bar (Asra, Dec 6). The selector is [data-dock], so the
+  /* the bottom menu floats above the bottom edge as a white rounded bar (Asra's design, Dec 6),
+     kept clear of the iPhone home bar. The selector is [data-dock], so the
      app shell's copy of the menu on other pages keeps its own look. */
-  [data-dock] { margin:0 !important; border-radius:0 !important; border-top:1px solid #dfe3ea;
-    padding-bottom:calc(7px + env(safe-area-inset-bottom, 0px) / var(--s)) !important; }
+  [data-dock] { margin:0 10px calc(12px + env(safe-area-inset-bottom, 0px) / var(--s)) !important; border-radius:24px !important; }
 
   /* ---------- bottom ---------- */
   #menu {
-    margin:0 8px 8px; background:#f0f2f5; border-radius:22px; display:flex;
-    padding:7px 5px; z-index:5; flex:none;
+    margin:0 10px 12px; background:#ffffff; border-radius:24px; display:flex;
+    padding:6px; z-index:5; flex:none; box-shadow:0 -4px 24px rgba(60,40,160,0.12);
   }
   .mitem {
-    flex:1; background:none; border:none; cursor:pointer; font-family:inherit;
-    display:flex; flex-direction:column; align-items:center; gap:2px;
-    font-size:12px; font-weight:800; color:#54656f; padding:4px 0 3px; border-radius:16px;
+    flex:1; background:none; border:none; cursor:pointer; font-family:"Baloo 2",inherit;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    font-size:11px; font-weight:700; color:#6F6A93; padding:0; min-height:52px; border-radius:16px; line-height:1.1;
   }
-  .mitem svg { width:28px; height:28px; fill:#54656f; }
+  .mitem svg { width:24px; height:24px; fill:#6F6A93; }
   /* icons only, no words (Asra, Dec 5) */
-  .mitem { font-size:0 !important; }
-  .mitem.active { background:none; color:#111b21; }
-  .mitem.active svg { fill:#111b21; }
+  .mitem { font-size:11px !important; }
+  .mitem.active { background:#EDE8FF; color:#3B2C8A; }
+  .mitem.active svg { fill:#3B2C8A; }
   /* cream from the very top of the app (Asra, Dec 6): no starfield behind the icons, level card and tiles */
   body { background:#FFF9F0; }
   .star { display:none; }
@@ -675,7 +674,10 @@ function render(force) {
   lastSig = sig;
   var code = homeLevel(), D = lessonsOf(code), p = document.getElementById("path");
   CURD = D;
-  var keep = !levelChanged && p.querySelector(".mid") ? p.querySelector(".mid").scrollTop : null;
+  /* keep the learner's scroll place on a redraw of the same level once they have touched the
+     path (the step counts arrive in the background and redraw it; Asra, Dec 6: it jumped back) */
+  var sameLevel = VIEW === code && !!p.querySelector(".mid");
+  var keep = sameLevel && (!levelChanged || userScrolled) ? p.querySelector(".mid").scrollTop : null;
   VIEW = code;
   ensureSteps(code);
   paintCard(code, D);
@@ -754,7 +756,13 @@ window.addEventListener("pageshow", function (e) { if (e.persisted) refresh(); }
 window.addEventListener("focus", refresh);
 document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
 /* the app shell calls this each time Rocket Home is shown again */
-window.rocketHomeRefresh = function () { userScrolled = false; refresh(); requestAnimationFrame(scrollToCurrent); };
+/* (it is also called while Home stays on screen; then a touch in the last few seconds keeps the place) */
+var lastTouch = 0;
+window.rocketHomeRefresh = function () {
+  refresh();
+  if (Date.now() - lastTouch < 4000) return;
+  userScrolled = false; requestAnimationFrame(scrollToCurrent);
+};
 
 /* scale the 440 x 956 design (iPhone 18 Pro Max) to the phone */
 var DESIGN_W = 440, MIN_H = 700;
@@ -781,8 +789,8 @@ window.addEventListener("resize", fitNow);
 /* iOS reports the safe areas (home bar) after the first paint, which makes the path area
    shorter: until the learner scrolls, keep the current lesson in view whenever it resizes */
 var userScrolled = false;
-["touchstart", "wheel"].forEach(function (ev) {
-  document.getElementById("path").addEventListener(ev, function () { userScrolled = true; }, { passive: true });
+["touchstart", "pointerdown", "wheel"].forEach(function (ev) {
+  document.addEventListener(ev, function () { userScrolled = true; lastTouch = Date.now(); }, { passive: true, capture: true });
 });
 if (window.ResizeObserver) new ResizeObserver(function () {
   var p = document.getElementById("path");
