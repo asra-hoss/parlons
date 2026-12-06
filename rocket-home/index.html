@@ -36,8 +36,9 @@
 
   /* ---------- top bar (her sizes) ---------- */
   #topbar {
-    margin:8px 8px 0; background:#f0f2f5;
-    border-radius:20px; padding:6px 10px; display:flex; align-items:center; gap:8px;
+    /* no bar (Asra, Dec 6): the icons sit on the stars */
+    margin:4px 8px 0; background:none;
+    padding:0 6px; display:flex; align-items:center; gap:8px;
     z-index:5; flex:none;
   }
   .coinpill {
@@ -49,7 +50,7 @@
   #logo { flex:1; text-align:center; line-height:.92; font-weight:900; letter-spacing:.5px; }
   #logo .chi1 { color:#37e0c8; font-size:21px; display:block; }
   #logo .chi2 { color:#ff8a75; font-size:21px; display:block; }
-  #logo img { height:58px; width:auto; display:block; margin:0 auto; mix-blend-mode:multiply; }
+  #logo img { height:50px; width:auto; display:block; margin:0 auto; border-radius:13px; box-shadow:0 2px 6px rgba(0,0,0,.25); }
   .topbtn {
     width:50px; height:50px; border-radius:50%; background:#fff; border:none; cursor:pointer;
     display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.25);
@@ -102,6 +103,12 @@
   @keyframes wig { 0%,84%,100% { transform:rotate(0); } 88% { transform:rotate(-5deg); } 92% { transform:rotate(5deg); } 96% { transform:rotate(-2deg); } }
   @keyframes hop { 0%,100% { transform:translateY(0); } 45% { transform:translateY(-7px); } }
   .locked { opacity:.42; filter:grayscale(.6); }
+  .chest .locked { opacity:.55; filter:grayscale(.45); }
+  .chest .got { filter:drop-shadow(0 0 8px rgba(255,200,60,.75)); }
+  .csp { position:absolute; pointer-events:none; background:#FFD84D;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C53 38 62 47 100 50C62 53 53 62 50 100C47 62 38 53 0 50C38 47 47 38 50 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C53 38 62 47 100 50C62 53 53 62 50 100C47 62 38 53 0 50C38 47 47 38 50 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
+    animation:tw 1.6s ease-in-out infinite alternate; }
   .lbl { position:absolute; text-align:center; font:700 12px/1.15 "Baloo 2",sans-serif; color:#8A7D70; }
   /* A1 sunny */
   .stop { position:absolute; width:62px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:800 25px "Baloo 2",sans-serif; }
@@ -126,7 +133,7 @@
   /* B1 cards */
   .cs { display:flex; height:100%; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
   .cs::-webkit-scrollbar { display:none; }
-  .lc { flex:0 0 100%; scroll-snap-align:center; padding:16px 30px 8px; display:flex; flex-direction:column; min-width:0; }
+  .lc { flex:0 0 100%; scroll-snap-align:center; padding:20px 30px 32px;   /* card centred, clear of the arrows and menu (Asra, Dec 6) */ display:flex; flex-direction:column; min-width:0; }
   .lcb { flex:1; border-radius:30px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:16px; }
   .lcb.cur { background:linear-gradient(#FF8A66,#FF6B4A); color:#fff; box-shadow:0 10px 0 #D9472A; }
   .lcb.done { background:#fff; border:3px solid #1FB5A0; color:#158F7E; box-shadow:0 8px 0 #BDEBE3; }
@@ -134,12 +141,12 @@
   .play { display:block; margin:18px auto 0; width:190px; padding:10px 0 6px !important; border-radius:18px; background:#fff !important; color:#FF6B4A !important; font:400 24px "Luckiest Guy",sans-serif !important; box-shadow:0 4px 0 rgba(0,0,0,.12); text-align:center !important; }
   .play.sm { margin:0; width:auto; flex:none; background:#FF6B4A !important; color:#fff !important; border-radius:14px; padding:7px 14px 3px !important; font-size:17px !important; box-shadow:none; }
   .opn { display:inline-block; margin-top:16px; padding:8px 18px !important; border-radius:16px; border:2px solid #E3DACB !important; font:800 14px "Baloo 2",sans-serif !important; color:#7A6E62 !important; }
-  .cnav { position:absolute; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:center; gap:16px; padding:8px 0 12px; font:800 15px "Baloo 2",sans-serif; color:#7A6E62; }
+  .cnav { position:absolute; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:center; gap:16px; padding:6px 0 16px; font:800 15px "Baloo 2",sans-serif; color:#7A6E62; }
   .cnav button { width:40px; height:40px; border-radius:50%; border:2px solid #F1E6D8; background:#fff; color:#FF6B4A; font:800 20px "Baloo 2",sans-serif; cursor:pointer; }
   /* B2 river */
   .rv { position:relative; background:linear-gradient(#8ED8EC,#5CC3DE); }
   .stn { position:absolute !important; height:44px; border-radius:50%; display:flex !important; align-items:center; justify-content:center; font:400 22px "Luckiest Guy",sans-serif !important; padding-top:3px !important; text-align:center !important; }
-  .shore { position:absolute; left:0; right:0; height:118px; }
+  .shore { position:absolute; left:0; right:0; height:150px; pointer-events:none; }
   .av { position:absolute; width:52px; animation:hop 1.6s ease-in-out infinite; pointer-events:none; }
   /* C1 shelf */
   .sh { position:relative; margin:0 14px; }
@@ -152,6 +159,25 @@
   .bk .st8 b { flex:1; height:7px; border-radius:3px; }
   .bk.cur { background:linear-gradient(90deg,#F6A623 80%,#DB8D10 80%) !important; border-color:#5A3A00 !important; box-shadow:0 0 16px #F6A62366; animation:fl 2.6s ease-in-out infinite; }
   @media (prefers-reduced-motion:reduce) { #path * { animation:none !important; } }
+  /* lesson popup */
+  #ask { position:absolute; inset:0; z-index:50; background:rgba(43,36,32,.45); display:none; align-items:center; justify-content:center; padding:24px; }
+  #ask.on { display:flex; animation:askfade .18s ease-out; }
+  @keyframes askfade { from { opacity:0; } to { opacity:1; } }
+  @keyframes askpop { from { transform:translateY(14px) scale(.96); } to { transform:none; } }
+  .askcard { width:100%; max-width:340px; background:#FFF9F0; border-radius:28px; padding:22px 22px 16px; text-align:center; color:#2B2420;
+    font-family:"Baloo 2","Nunito",system-ui,sans-serif; box-shadow:0 18px 40px rgba(0,0,0,.3); animation:askpop .22s ease-out; }
+  .askn { width:64px; height:64px; margin:0 auto 8px; border-radius:50%; background:#FF6B4A; color:#fff; box-shadow:0 5px 0 #D9472A;
+    display:flex; align-items:center; justify-content:center; font:400 30px "Luckiest Guy",sans-serif; padding-top:4px; }
+  .askn.dn { background:#1FB5A0; box-shadow:0 5px 0 #158F7E; }
+  .askk { font:700 12px "Baloo 2",sans-serif; letter-spacing:.6px; color:#A69D8F; margin-top:6px; }
+  .askt { font:800 24px/1.15 "Baloo 2",sans-serif; margin-top:2px; }
+  .asks { font:600 14px "Baloo 2",sans-serif; color:#7A6E62; margin-top:2px; }
+  .askp { margin:14px 6px 0; }
+  .asknote { font:700 12px "Baloo 2",sans-serif; color:#8A7D70; margin-top:6px; }
+  .askgo { display:block; width:100%; margin-top:16px; border:0; border-radius:18px; padding:12px 0 8px; background:#FF6B4A; color:#fff;
+    font:400 22px "Luckiest Guy",sans-serif; letter-spacing:.5px; box-shadow:0 5px 0 #D9472A; cursor:pointer; }
+  .asklater { display:block; width:100%; margin-top:8px; border:0; background:none; padding:10px 0; color:#8A7D70; font:800 15px "Baloo 2",sans-serif; cursor:pointer; }
+  .askgo:focus-visible, .asklater:focus-visible { outline:3px solid #1FB5A0; outline-offset:2px; }
   /* the bottom menu is docked: joined to the lesson area above it and to the bottom edge of the
      screen, reaching under the iPhone home bar (Asra, Dec 6). The selector is [data-dock], so the
      app shell's copy of the menu on other pages keeps its own look. */
@@ -173,6 +199,17 @@
   .mitem { font-size:0 !important; }
   .mitem.active { background:none; color:#111b21; }
   .mitem.active svg { fill:#111b21; }
+  /* cream from the very top of the app (Asra, Dec 6): no starfield behind the icons, level card and tiles */
+  body { background:#FFF9F0; }
+  .star { display:none; }
+  #stage { margin:14px 0 0; border-radius:0; box-shadow:none; }
+  /* lessons scrolling up fade out instead of touching the tiles */
+  #stage::before { content:""; position:absolute; left:0; right:0; top:0; height:26px; z-index:3; pointer-events:none;
+    background:linear-gradient(#FFF9F0, rgba(255,249,240,0)); }
+  /* more room between the top icons, level card and tiles (Asra, Dec 6) */
+  #topbar { margin:8px 14px 0; padding:0; }
+  #lvcard { margin:16px 14px 0; }
+  #tiles { margin:16px 14px 0; gap:6px; }
 </style>
 </head>
 <body>
@@ -192,6 +229,7 @@
   <div id="lvcard"></div>
   <div id="tiles"></div>
   <div id="stage"><div id="path"></div></div>
+  <div id="ask"></div>
 
   <div id="menu" data-dock>
     <button class="mitem" data-shell="Progress" aria-label="Progress"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5z"/></svg>Progress</button>
@@ -303,7 +341,7 @@ var ICONS = {
   "Practice":   "/assets/home-v6-practice-75q0cbf8.png",
   "Games":      "/rocket-home/games.png"
 };
-var TILES = ["Listening", "Reading", "Writing", "Speaking", "Flashcards", "Grammar", "Practice", "Games"];
+var TILES = ["Listening", "Reading", "Writing", "Speaking", "Flashcards", "Grammar", "Practice"];   /* Games tile removed (Asra, Dec 6) */
 
 var LEVELS = {
   A1: { key: "a1",  name: "Beginner",           style: "sunny" },
@@ -313,7 +351,7 @@ var LEVELS = {
   C1: { key: "c12", name: "Advanced",           style: "shelf", pick: function (l) { return l.dir.indexOf("c2-") < 0; } },
   C2: { key: "c12", name: "Mastery",            style: "dial",  pick: function (l) { return l.dir.indexOf("c2-") >= 0; } }
 };
-var T = null, STEPS = {}, VIEW = null, CHOSEN = null, lastSig = null;
+var T = null, STEPS = {}, VIEW = null, lastSig = null;
 
 function appLevel() {
   var v = lsRaw("origb1:level");
@@ -337,6 +375,11 @@ function lessonsOf(code) {
       out.push({ t: l.t, s: l.s || "", dir: l.dir, n: out.length + 1, u: ui + 1, last: k === u.length - 1, done: !!r.done, f: f, tot: tot });
     });
   });
+  /* a treasure chest after every 6 lessons, not tied to units (Asra, Dec 6) */
+  /* and always the most elegant (gold) chest after the level's last lesson */
+  out.forEach(function (l) { l.box = l.n % 6 === 0 || l.n === out.length; });
+  var boxes = out.filter(function (l) { return l.box; });
+  boxes.forEach(function (l, k) { l.bi = k + 1; l.tier = k === boxes.length - 1 ? 5 : (boxes.length === 2 ? 2 : Math.round(k / (boxes.length - 2) * 4)); });
   out.forEach(function (l, i) { if (!l.done && cur < 0) cur = i; });
   out.forEach(function (l, i) { l.st = l.done ? "done" : (i === cur ? "cur" : "todo"); });
   return { lessons: out, units: units.map(function (u) { return u.length; }), cur: cur };
@@ -344,7 +387,9 @@ function lessonsOf(code) {
 function homeLevel() {
   var a = appLevel();
   if (a !== "C1/C2") return a;
-  if (CHOSEN) return CHOSEN;
+  /* C1 and C2 are separate levels (Asra, Dec 6): the app keeps "C1/C2" and stores the part in origb1:cpart */
+  var p = lsRaw("origb1:cpart");
+  if (p === "C1" || p === "C2") return p;
   var c1 = lessonsOf("C1");
   return c1.cur < 0 && c1.lessons.length ? "C2" : "C1";
 }
@@ -360,28 +405,46 @@ function btn(l, cls, style, inner) {
   return '<button class="ls ' + cls + (l.st === "cur" ? " is-cur" : "") + '" data-dir="' + esc(l.dir) + '" aria-label="Lesson ' + l.n + ": " + esc(l.t) +
     '" style="' + style + '">' + inner + "</button>";
 }
-function chest(w, open, extra) {
-  return '<img src="/rocket-home/' + (open ? "chest-open" : "chest-locked") + '.png" alt="' + (open ? "Open chest" : "Treasure chest") +
-    '" class="' + (open ? "" : "locked") + '" style="width:' + w + "px;" + (extra || "") + '">';
+/* rewards get more valuable towards the end of the level (Asra, Dec 6), from her
+   Magnific icon set by upklyak: silver key, gold key, green gem, pink gem, star,
+   and always the treasure chest after the level's last lesson */
+var REWARDS = [
+  { img: "key-silver", name: "Silver key" },
+  { img: "key-gold", name: "Gold key" },
+  { img: "gem-green", name: "Green gem" },
+  { img: "gem-pink", name: "Pink gem" },
+  { img: "star", name: "Gold star" },
+  { img: "chest-closed", open: "chest-gems", name: "Treasure chest" }
+];
+function chest(w, open, extra, l) {
+  var t = l && l.tier != null ? l.tier : 5, k = REWARDS[t], hh = Math.round(w * (t === 5 ? .85 : .95));
+  var src = open && k.open ? k.open : k.img;
+  var img = '<img src="/rocket-home/reward-' + src + '.png" alt="' + k.name + (open ? " (earned)" : "") +
+    '" class="' + (open ? "got" : "locked") + '" style="display:block;height:' + hh + "px;width:auto;max-width:" + w + "px;" + (extra || "") + '">';
+  var sp = "";
+  if ((open || t >= 4) && !(l && l.plain)) [[-4, 6, 12], [w - 10, 0, 10], [w * .5, -10, 9], [2, hh * .7, 8]].slice(0, t >= 4 ? 4 : 2).forEach(function (p, i) {
+    sp += '<span class="csp" style="left:' + p[0] + "px;top:" + p[1] + "px;width:" + p[2] + "px;height:" + p[2] + "px;animation-delay:" + (i * .5) + 's"></span>';
+  });
+  return '<span class="chest t' + t + '" style="position:relative;display:inline-flex;justify-content:center;align-items:flex-end;width:' + w + "px;height:" + hh + 'px">' + img + sp + "</span>";
 }
+function boxDone(D, l) { return D.lessons.every(function (m) { return m.n > l.n || m.done; }); }
 function unitDone(D, u) { return D.lessons.filter(function (l) { return l.u === u; }).every(function (l) { return l.done; }); }
 function W() { return document.getElementById("path").clientWidth || 424; }
 
 /* ---------- A1 Sunny playground ---------- */
 function sunny(D) {
   var items = [];
-  D.lessons.forEach(function (l) { items.push(["s", l]); if (l.last && l.n < D.lessons.length) items.push(["c", l]); });
-  var G = 112, H = items.length * G + 90, c = W() / 2, xs = [0, 66, 96, 66, 0, -66, -96, -66], h = "";
+  D.lessons.forEach(function (l) { items.push(["s", l]); if (l.box) items.push(["c", l]); });
+  var G = 130, H = items.length * G + 120, c = W() / 2, xs = [0, 66, 96, 66, 0, -66, -96, -66], h = "";
   items.forEach(function (it, j) {
-    var l = it[1], y = H - 70 - j * G, x = c + xs[j % 8];
+    var l = it[1], y = H - 96 - j * G, x = c + xs[j % 8];
     if (it[0] === "c") {
-      var op = unitDone(D, l.u);
-      h += '<div style="position:absolute;left:' + (x - 40) + "px;top:" + (y - 36) + "px;" + (op ? "" : "animation:wig 3.5s ease-in-out infinite") + '">' + chest(80, op) + "</div>" +
-        '<div class="lbl" style="left:' + (x - 60) + "px;top:" + (y + 30) + 'px;width:120px;font-size:11px;color:#B3A893">end of unit ' + l.u + "</div>";
+      var op = boxDone(D, l);
+      h += '<div style="position:absolute;left:' + (x - 40) + "px;top:" + (y - 36) + "px;" + (op ? "" : "animation:wig 3.5s ease-in-out infinite") + '">' + chest(80, op, "", l) + "</div>";
     } else {
       h += btn(l, "stop " + l.st, "left:" + (x - 31) + "px;top:" + (y - 36) + "px", l.n) +
-        '<div style="position:absolute;left:' + (x - 36) + "px;top:" + (y + 28) + 'px">' + s8(l) + "</div>" +
-        '<div class="lbl" style="left:' + (x - 75) + "px;top:" + (y + 42) + "px;width:150px;color:" + (l.st === "todo" ? "#8A7D70" : "#2B2420") + '">' + esc(l.t) + "</div>";
+        '<div style="position:absolute;left:' + (x - 36) + "px;top:" + (y + 32) + 'px">' + s8(l) + "</div>" +
+        '<div class="lbl" style="left:' + (x - 75) + "px;top:" + (y + 56) + "px;width:150px;color:" + (l.st === "todo" ? "#8A7D70" : "#2B2420") + '">' + esc(l.t) + "</div>";
     }
   });
   return '<div class="mid"><div style="position:relative;height:' + H + 'px">' + h + "</div></div>";
@@ -390,25 +453,28 @@ function sunny(D) {
 /* ---------- A2 Metro line: the rocket waits at the current station ---------- */
 function metro(D) {
   var rows = [];
-  D.lessons.forEach(function (l) { rows.push(["l", l]); if (l.last && l.n < D.lessons.length) rows.push(["u", l.u]); });
-  function hg(r) { return r[0] === "u" ? 34 : (r[1].st === "cur" ? 120 : 78); }
+  D.lessons.forEach(function (l) { rows.push(["l", l]); if (l.box) rows.push(["c", l]); });   /* no "Unit" headings (Asra, Dec 6) */
+  function hg(r) { return r[0] === "c" ? 64 : 78; }   /* every lesson row the same height (Asra, Dec 6) */
   var y = 24, pos = [];
   rows.forEach(function (r) { pos.push(y); y += hg(r); });
   var H = y + 20;
   var h = '<div style="position:absolute;left:56px;top:10px;width:8px;height:' + (H - 20) + 'px;border-radius:4px;background:#E3DACB"></div>';
   rows.forEach(function (r, j) {
     var top = H - pos[j] - hg(r);
-    if (r[0] === "u") {
-      h += '<div class="unit" style="top:' + top + 'px">Unit ' + (r[1] + 1) + '</div><div style="position:absolute;left:34px;top:' + top + 'px">' + chest(46, unitDone(D, r[1])) + "</div>";
+    if (r[0] === "c") {
+      var op = boxDone(D, r[1]);
+      h += '<div style="position:absolute;left:30px;top:' + (top + 4) + 'px;' + (op ? "" : "animation:wig 3.5s ease-in-out infinite") + '">' + chest(60, op, "", r[1]) + "</div>";
       return;
     }
     var l = r[1];
     if (l.st === "cur") {
-      h += '<div style="position:absolute;left:52px;top:' + (top + 60) + 'px;width:16px;height:60px;background:#FF6B4A;border-radius:8px"></div>' +
-        '<div class="pad" style="top:' + top + 'px;height:120px"><div style="position:absolute;left:4px;right:4px;bottom:14px;height:14px;border-radius:7px 7px 3px 3px;background:repeating-linear-gradient(45deg,#2B2F6B 0 8px,#FFC93C 8px 16px);box-shadow:0 3px 0 #1A1D45"></div><div style="position:absolute;left:-14px;right:-14px;bottom:10px;height:4px;border-radius:2px;background:#CFC4B3"></div>' +
+      h += '<div style="position:absolute;left:52px;top:' + (top + 38) + 'px;width:16px;height:40px;background:#FF6B4A;border-radius:8px"></div>' +
+        '<div class="pad" style="top:' + (top - 30) + 'px;height:110px;transform:scale(.72);transform-origin:50% 100%">' +
+        /* the launch pad only at the very start, before lesson 1 is done (Asra, Dec 6) */
+        (l.n === 1 ? '<div style="position:absolute;left:4px;right:4px;bottom:14px;height:14px;border-radius:7px 7px 3px 3px;background:repeating-linear-gradient(45deg,#2B2F6B 0 8px,#FFC93C 8px 16px);box-shadow:0 3px 0 #1A1D45"></div><div style="position:absolute;left:-14px;right:-14px;bottom:10px;height:4px;border-radius:2px;background:#CFC4B3"></div>' : '') +
         '<div style="position:absolute;left:14px;bottom:30px;width:44px;height:80px;animation:hov 2.2s ease-in-out infinite"><div style="position:absolute;left:15px;bottom:-12px;width:14px;height:22px;border-radius:50% 50% 50% 50%/30% 30% 70% 70%;background:linear-gradient(#FFE07A,#FF7A2F);transform-origin:top;animation:fla .18s ease-in-out infinite"></div><img src="/rocket-home/rocket-tilt.png" alt="Your rocket" style="position:absolute;left:-14px;top:-4px;width:72px;transform:rotate(-45deg)"></div>' +
-        '<div style="position:absolute;left:12px;right:12px;bottom:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.12);animation:fl 2.2s ease-in-out infinite"></div></div>';
-      h += btn(l, "mcard cur", "top:" + (top + 44) + "px", '<div class="h"><span>' + l.n + " · " + esc(l.t) + '</span><small>Continue ›</small></div><div style="margin-top:6px">' + s8(l, "100%") + "</div>");
+        (l.n === 1 ? '<div style="position:absolute;left:12px;right:12px;bottom:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.12);animation:fl 2.2s ease-in-out infinite"></div>' : '') + '</div>';
+      h += btn(l, "mcard cur", "top:" + (top + 6) + "px", '<div class="h"><span>' + l.n + " · " + esc(l.t) + '</span><small>Continue ›</small></div><div style="margin-top:6px">' + s8(l, "100%") + "</div>");
       return;
     }
     h += '<div class="mrow" style="top:' + top + 'px"><div class="mdot ' + l.st + '">' + (l.done ? "✓" : l.n) + "</div>" +
@@ -429,23 +495,28 @@ function cards(D) {
     var cur = l.st === "cur";
     return '<div class="lc"><div class="lcb ' + l.st + '">' +
       (cur ? ring(l) : '<div style="width:110px;height:110px;border-radius:50%;border:8px ' + (l.done ? "solid #BDEBE3;color:#1FB5A0" : "dashed #EDE6DA;color:#D3C9B8") + ';display:flex;align-items:center;justify-content:center;font:400 44px \'Luckiest Guy\'">' + (l.done ? "✓" : l.n) + "</div>") +
-      '<div style="font:700 13px \'Baloo 2\';margin-top:12px;opacity:.9">LESSON ' + l.n + " OF " + N + " · UNIT " + l.u + "</div>" +
+      '<div style="font:700 13px \'Baloo 2\';margin-top:12px;opacity:.9">LESSON ' + l.n + " OF " + N + "</div>" +
       '<div style="font:800 26px/1.15 \'Baloo 2\';margin-top:2px;color:' + (cur ? "#fff" : "#5C5249") + '">' + esc(l.t) + "</div>" +
       '<div style="font:600 14px \'Baloo 2\';margin-top:2px">' + esc(l.s) + "</div>" +
       (cur ? btn(l, "play", "", "PLAY") : btn(l, "opn", "", l.done ? "Play again ›" : "Open lesson ›")) +
-      (l.last && l.n < N ? '<div style="margin-top:14px;display:flex;align-items:center;gap:6px;font:700 12px \'Baloo 2\';color:' + (cur ? "#fff" : "#B3A893") + '">' + chest(40, unitDone(D, l.u)) + " Chest after this lesson</div>" : "") +
+      (l.box ? '<div style="margin-top:14px;display:flex;align-items:center;gap:6px;font:700 12px \'Baloo 2\';color:' + (cur ? "#fff" : "#B3A893") + '">' + chest(40, boxDone(D, l), "", l) + "</div>" : "") +
       "</div></div>";
   }).join("");
-  return '<div class="mid" style="overflow:hidden"><div class="cs" style="position:absolute;inset:0 0 60px 0">' + c + '</div><div class="cnav"><button class="cpv" aria-label="Previous lesson">‹</button><span class="cct">1 / ' + N + '</span><button class="cnx" aria-label="Next lesson">›</button></div></div>';
+  return '<div class="mid" style="overflow:hidden"><div class="cs" style="position:absolute;inset:0">' + c + "</div></div>";   /* swipe only, no arrows or counter (Asra, Dec 6) */
 }
 function cardsInit(p, D) {
-  var cs = p.querySelector(".cs"), ct = p.querySelector(".cct"), N = D.lessons.length;
-  function go(d) { cs.scrollBy({ left: d * cs.clientWidth, behavior: "smooth" }); }
-  p.querySelector(".cpv").onclick = function () { go(-1); };
-  p.querySelector(".cnx").onclick = function () { go(1); };
-  cs.addEventListener("scroll", function () { ct.textContent = (Math.round(cs.scrollLeft / Math.max(1, cs.clientWidth)) + 1) + " / " + N; });
-  var i = D.cur < 0 ? N - 1 : D.cur;
-  requestAnimationFrame(function () { cs.scrollLeft = i * cs.clientWidth; ct.textContent = (i + 1) + " / " + N; });
+  /* swipe between cards; after a lesson is finished, Home slides on to the next card by itself */
+  var cs = p.querySelector(".cs"), N = D.lessons.length, i = D.cur < 0 ? N - 1 : D.cur;
+  var key = "rh:cards:" + (D.lessons[0] ? D.lessons[0].dir : ""), prev = parseInt(localStorage.getItem(key), 10);
+  /* remember this card only once the slide is over (Home can draw itself twice while opening) */
+  setTimeout(function () { try { localStorage.setItem(key, i); } catch (e) {} }, 1500);
+  requestAnimationFrame(function () {
+    var w = cs.clientWidth;
+    if (prev >= 0 && prev < i) {
+      cs.scrollLeft = prev * w;
+      setTimeout(function () { cs.scrollTo({ left: i * w, behavior: "smooth" }); }, 500);
+    } else cs.scrollLeft = i * w;
+  });
 }
 
 /* ---------- B2 Your photo hops ---------- */
@@ -461,25 +532,58 @@ function avatar() {
   }
   return '<div style="width:52px;height:52px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px #FF6B4A,0 6px 10px rgba(0,0,0,.25);background:linear-gradient(135deg,#FFD3B5,#F4A67A);display:flex;align-items:center;justify-content:center;font:400 24px \'Luckiest Guy\';color:#fff;overflow:hidden">' + inner + '</div><div style="width:0;height:0;margin:-1px auto 0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid #FF6B4A"></div>';
 }
+/* B2 shore: a small beach the treasure sits on (Asra, Dec 6) — foam edges, wet sand,
+   a grassy corner with a palm on the far side, shells, and a dug-in shadow under the chest */
+function shoreArt(top, cx, c, w0, chestHtml, half) {
+  var palmLeft = cx > c, px = palmLeft ? 34 : w0 - 34;
+  var sand = '<svg width="100%" height="150" viewBox="0 0 440 150" preserveAspectRatio="none" style="position:absolute;inset:0">' +
+    '<path d="M0 22 Q60 8 120 16 T240 14 T360 18 T440 12 V138 Q380 148 320 140 T200 142 T80 138 T0 144Z" fill="#E9D3A2"/>' +
+    '<path d="M0 30 Q60 16 120 24 T240 22 T360 26 T440 20 V128 Q380 138 320 130 T200 132 T80 128 T0 134Z" fill="#F6E7C4"/>' +
+    '<path d="M0 22 Q60 8 120 16 T240 14 T360 18 T440 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>' +
+    '<path d="M0 144 Q80 138 200 142 T320 140 T440 138" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>' +
+    (palmLeft ? '<path d="M0 26 Q50 14 96 30 Q120 60 92 88 Q60 104 0 98Z" fill="#9BD483"/><path d="M0 26 Q50 14 96 30 Q112 46 104 62 Q70 40 0 46Z" fill="#B5E39A"/>'
+              : '<path d="M440 20 Q390 10 344 28 Q320 60 348 88 Q380 104 440 98Z" fill="#9BD483"/><path d="M440 20 Q390 10 344 28 Q328 46 336 62 Q370 40 440 44Z" fill="#B5E39A"/>') +
+    '</svg>';
+  var palm = '<svg width="76" height="104" viewBox="0 0 76 104" style="position:absolute;left:' + (px - 38) + 'px;top:-12px;' + (palmLeft ? "" : "transform:scaleX(-1)") + '">' +
+    '<path d="M30 100 Q34 60 46 30" fill="none" stroke="#9A6B3F" stroke-width="8" stroke-linecap="round"/>' +
+    '<path d="M30 100 Q34 60 46 30" fill="none" stroke="#B9855A" stroke-width="8" stroke-linecap="round" stroke-dasharray="3 7"/>' +
+    '<path d="M46 30 Q24 14 4 26 Q26 22 44 34Z" fill="#3FAE6A"/><path d="M46 30 Q66 10 74 30 Q60 22 48 34Z" fill="#3FAE6A"/>' +
+    '<path d="M46 30 Q40 4 58 0 Q50 14 48 30Z" fill="#56C27E"/><path d="M46 30 Q20 34 12 52 Q28 38 46 34Z" fill="#56C27E"/>' +
+    '<path d="M46 30 Q70 40 70 56 Q60 42 46 34Z" fill="#3FAE6A"/><circle cx="44" cy="34" r="4" fill="#7A4E2A"/><circle cx="50" cy="35" r="3.5" fill="#7A4E2A"/></svg>';
+  var shells = "";
+  [[.30, 112, "#F7B9A8"], [.62, 120, "#fff"], [.80, 104, "#F7B9A8"], [.46, 124, "#E8C98F"]].forEach(function (q) {
+    var sx = q[0] * w0; if (Math.abs(sx - cx) < half + 10) sx += half + 24;
+    shells += '<div style="position:absolute;left:' + sx + "px;top:" + q[1] + "px;width:9px;height:7px;border-radius:50% 50% 40% 40%;background:" + q[2] + ';box-shadow:0 1px 0 rgba(0,0,0,.12)"></div>';
+  });
+  var shadow = '<div style="position:absolute;left:' + (cx - half) + "px;top:" + 112 + "px;width:" + (half * 2) + 'px;height:16px;border-radius:50%;background:radial-gradient(rgba(150,110,50,.45),rgba(150,110,50,0) 70%)"></div>';
+  return '<div class="shore" style="top:' + (top - 16) + 'px">' + sand + palm + shells + shadow + chestHtml + "</div>";
+}
 function river(D) {
-  var w0 = W(), c = w0 / 2, xs = [-70, 50, -50, 70, -40, 20, -60, 60];
-  function sec(n) { return n * 84 + 220; }
-  var H = D.units.reduce(function (a, n) { return a + sec(n); }, 0) + 40, h = "", base = H - 20, idx = 0;
-  D.units.forEach(function (n, ui) {
-    for (var k = 0; k < n; k++) {
-      var l = D.lessons[idx++], y = base - 50 - k * 84, x = c + xs[k % 8], w = k % 2 ? 92 : 100, left = x < c;
+  /* B2: two stretches of river, a shore after lesson 11 and after the last lesson (Asra, Dec 6);
+     no rewards in between: only the treasure chest on the last shore */
+  var w0 = W(), c = w0 / 2, xs = [-70, 50, -50, 70, -40, 20, -60, 60], N = D.lessons.length, half = Math.ceil(N / 2);
+  var groups = [D.lessons.slice(0, half), D.lessons.slice(half)].filter(function (g) { return g.length; });
+  function slots(g) { var out = []; g.forEach(function (l) { out.push(["l", l]); }); return out; }   /* no rewards in between on B2, only the chest after the last lesson (Asra, Dec 6) */
+  var S = 124;   /* room for the title under each stone (Asra, Dec 6) */
+  function sec(g) { return slots(g).length * S + 220; }
+  var H = groups.reduce(function (a, g) { return a + sec(g); }, 0) + 40, h = "", base = H - 20;
+  groups.forEach(function (g) {
+    var sl = slots(g);
+    sl.forEach(function (it, k) {
+      var l = it[1], y = base - 96 - k * S, x = c + xs[k % 8];
+      var w = k % 2 ? 92 : 100;
       var bg = l.st === "cur" ? "#FF8A66" : (l.done ? "#1FB5A0" : "#EDE6DA"), sh = l.st === "cur" ? "#D9472A" : (l.done ? "#158F7E" : "#BFB4A3"), col = l.st === "todo" ? "#B3A893" : "#fff";
       h += '<div style="position:absolute;left:' + (x - w / 2 + 3) + "px;top:" + (y - 8) + "px;width:" + w + 'px;height:40px;border-radius:50%;background:rgba(20,90,120,.22)"></div>' +
         btn(l, "stn", "left:" + (x - w / 2) + "px;top:" + (y - 24) + "px;width:" + w + "px;background:" + bg + ";box-shadow:0 8px 0 " + sh + ";color:" + col, l.done ? "✓" : l.n) +
         '<div style="position:absolute;left:' + (x - 36) + "px;top:" + (y + 30) + 'px">' + s8(l) + "</div>" +
-        '<div style="position:absolute;' + (left ? "left:" + (x + w / 2 + 10) + "px;right:12px;text-align:left" : "left:12px;width:" + (x - w / 2 - 22) + "px;text-align:right") + ";top:" + (y - 14) + 'px;font:800 13px/1.15 \'Baloo 2\';color:#123B57;pointer-events:none">' + esc(l.t) + "</div>";
+        '<div style="position:absolute;left:' + (x - 80) + "px;width:160px;text-align:center;top:" + (y + 52) + 'px;font:800 13px/1.15 \'Baloo 2\';color:#123B57;pointer-events:none">' + esc(l.t) + "</div>";
       if (l.st === "cur") h += '<div class="av" style="left:' + (x - 26) + "px;top:" + (y - 74) + 'px">' + avatar() + "</div>";
-    }
-    var sy = base - n * 84 - 190, cx = c + xs[(n - 1) % 8], op = unitDone(D, ui + 1);
-    h += '<div class="shore" style="top:' + sy + 'px"><svg width="100%" height="118" viewBox="0 0 440 118" preserveAspectRatio="none" style="position:absolute;inset:0"><path d="M0 30 Q110 0 220 18 T440 22 V96 Q330 118 220 100 T0 104Z" fill="#F3E3BD"/><path d="M0 30 Q110 0 220 18 T440 22 V40 Q330 26 220 38 T0 46Z" fill="#9BD483"/></svg>' +
-      '<div style="position:absolute;left:' + (cx - 44) + "px;top:30px;" + (op ? "" : "animation:wig 3.5s ease-in-out infinite") + '">' + chest(88, op) + "</div>" +
-      '<div style="position:absolute;' + (cx < c ? "right" : "left") + ':20px;top:52px;background:#fff;border-radius:10px;padding:2px 10px;font:800 12px \'Baloo 2\';color:#1E3A6E;box-shadow:0 2px 0 #E3D3AF">' + (ui < D.units.length - 1 ? "Unit " + (ui + 2) + " ›" : "Level done ›") + "</div></div>";
-    base -= sec(n);
+    });
+    var last = g[g.length - 1], sy = base - sl.length * S - 190, cx = c + xs[(sl.length - 1) % 8], fin = last.n === N, op = boxDone(D, last);
+    /* a treasure chest on both shores (Asra, Dec 6): a smaller one after lesson 11, the big sparkling one after the last lesson */
+    var cw = fin ? 88 : 72, cl = fin ? last : { tier: 5, n: last.n, plain: true };
+    h += shoreArt(sy, cx, c, w0, '<div style="position:absolute;left:' + (cx - cw / 2) + "px;top:" + (fin ? 38 : 50) + "px;" + (op ? "" : "animation:wig 3.5s ease-in-out infinite") + '">' + chest(cw, op, "", cl) + "</div>", fin ? 66 : 58);
+    base -= sec(g);
   });
   return '<div class="mid"><div class="rv" style="height:' + H + 'px">' + h + "</div></div>";
 }
@@ -520,14 +624,14 @@ function dial(D) {
     s += '<g class="seg" data-dir="' + esc(l.dir) + '" role="button" tabindex="0" aria-label="Lesson ' + l.n + ": " + esc(l.t) + '" style="cursor:pointer"><title>' + l.n + ". " + esc(l.t) + '</title><path d="' + arc(a0, a1) + '" fill="' + fill + '" fill-opacity="' + op + '"/>';
     if (l.st === "cur" && l.f) s += '<path d="' + arc(a0, a0 + (a1 - a0) * l.f / l.tot) + '" fill="#1FB5A0"/>';
     s += '<text x="' + (cx + rn * Math.sin(am)).toFixed(1) + '" y="' + (cy - rn * Math.cos(am) + 4).toFixed(1) + '" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="13" fill="' + (l.st === "cur" ? "#FF6B4A" : "#8A7D70") + '">' + l.n + "</text></g>";
-    if (l.last && i < N - 1) s += '<circle cx="' + (cx + (R2 + 6) * Math.sin(a1 + g)) + '" cy="' + (cy - (R2 + 6) * Math.cos(a1 + g)) + '" r="4" fill="#F6A623"/>';
+    if (l.box) s += '<circle cx="' + (cx + (R2 + 6) * Math.sin(a1 + g)) + '" cy="' + (cy - (R2 + 6) * Math.cos(a1 + g)) + '" r="4" fill="#F6A623"/>';
   });
   s += "</svg>";
   var cu = D.cur < 0 ? D.lessons[N - 1] : D.lessons[D.cur];
-  var nxt = null; D.lessons.forEach(function (l) { if (!nxt && l.last && !unitDone(D, l.u)) nxt = l; });
-  var ci = nxt ? nxt.u : D.units.length;
+  var nxt = null; D.lessons.forEach(function (l) { if (!nxt && l.box && !boxDone(D, l)) nxt = l; });
+  var ci = nxt ? nxt.bi : D.lessons[N - 1].bi;
   return '<div class="mid" style="overflow-x:hidden;background:linear-gradient(#FFF9F0,#F1ECFF)"><div style="position:relative;margin-top:6px;height:400px">' + s +
-    '<div style="position:absolute;left:50%;top:200px;transform:translate(-50%,-50%);width:200px;height:200px;border-radius:50%;background:#fff;box-shadow:0 6px 20px rgba(120,100,160,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none"><div style="' + (nxt ? "animation:wig 3.5s ease-in-out infinite" : "") + '">' + chest(96, !nxt) + '</div><div style="font:800 15px \'Baloo 2\';color:#2B2420;margin-top:2px">Chest ' + ci + '</div><div style="font:600 12px \'Baloo 2\';color:#A69D8F">' + (nxt ? "opens after lesson " + nxt.n : "all chests open") + "</div></div></div>" +
+    '<div style="position:absolute;left:50%;top:200px;transform:translate(-50%,-50%);width:200px;height:200px;border-radius:50%;background:#fff;box-shadow:0 6px 20px rgba(120,100,160,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none"><div style="' + (nxt ? "animation:wig 3.5s ease-in-out infinite" : "") + '">' + chest(96, !nxt, "", nxt || D.lessons.filter(function (m) { return m.box; }).pop()) + '</div><div style="font:800 15px \'Baloo 2\';color:#2B2420;margin-top:2px">Chest ' + ci + '</div><div style="font:600 12px \'Baloo 2\';color:#A69D8F">' + (nxt ? "opens after lesson " + nxt.n : "all chests open") + "</div></div></div>" +
     '<div style="margin:2px 14px 14px;display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #FFD3C7;border-radius:18px;padding:10px 12px;box-shadow:0 4px 0 #FFD3C7"><div style="width:44px;height:44px;flex:none;border-radius:50%;background:#FF6B4A;color:#fff;display:flex;align-items:center;justify-content:center;font:400 20px \'Luckiest Guy\';padding-top:3px">' + cu.n + '</div><div style="flex:1;min-width:0"><div style="font:800 15px/1.2 \'Baloo 2\'">' + esc(cu.t) + "</div>" + s8(cu, "150px") + "</div>" + btn(cu, "play sm", "", cu.done ? "AGAIN" : "PLAY") + "</div></div>";
 }
 
@@ -536,18 +640,12 @@ var STYLES = { sunny: sunny, metro: metro, cards: cards, river: river, shelf: sh
 /* ---------- level card ---------- */
 function paintCard(code, D) {
   var lv = LEVELS[code], N = D.lessons.length, at = D.cur < 0 ? N : D.cur + 1;
-  var sw = appLevel() === "C1/C2"
-    ? '<div id="cswitch" role="group" aria-label="C1 or C2"><button data-c="C1" class="' + (code === "C1" ? "on" : "") + '">C1</button><button data-c="C2" class="' + (code === "C2" ? "on" : "") + '">C2</button></div>' : "";
+  var sw = "";   /* no C1 | C2 switch: C1 and C2 are separate levels now */
   var seg = D.lessons.map(function (l) { return '<b class="' + (l.done ? "dn" : (l.st === "cur" ? "on" : "")) + '"></b>'; }).join("");
   var el = document.getElementById("lvcard");
   el.innerHTML = '<div class="r1"><div><div class="k">LEVEL ' + code + '</div><div class="t">' + lv.name + "</div></div>" + sw +
     '<div class="cnt">' + at + " <small>of " + N + " lessons</small></div></div>" +
     '<div class="seg" style="grid-template-columns:repeat(' + Math.max(1, N) + ',1fr)">' + seg + "</div>";
-  var cs = el.querySelector("#cswitch");
-  if (cs) cs.addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-c]");
-    if (b) { CHOSEN = b.getAttribute("data-c"); render(true); }
-  });
 }
 
 /* ---------- draw the Home for the learner's level ---------- */
@@ -569,12 +667,13 @@ function ensureSteps(code) {
 }
 function render(force) {
   if (!T) return;
-  var sig = lsRaw("origb1:level") + "|" + lsRaw("cam_prog") + "|" + (CHOSEN || "");
+  var sig = lsRaw("origb1:level") + "|" + lsRaw("cam_prog") + "|" + lsRaw("origb1:cpart");
   document.getElementById("coins").textContent = (+(lsJSON("parlons:stars", {}) || {}).balance || 0).toLocaleString("en-US");
   if (!force && sig === lastSig) return;
   var levelChanged = VIEW !== homeLevel() || force;
   lastSig = sig;
   var code = homeLevel(), D = lessonsOf(code), p = document.getElementById("path");
+  CURD = D;
   var keep = !levelChanged && p.querySelector(".mid") ? p.querySelector(".mid").scrollTop : null;
   VIEW = code;
   ensureSteps(code);
@@ -587,12 +686,34 @@ function render(force) {
     else scrollToCurrent();
   });
 }
+/* tapping a lesson asks first: start / continue / study again, or not now (Asra, Dec 6) */
+var CURD = null;
+function askLesson(dir) {
+  var l = CURD && CURD.lessons.filter(function (m) { return m.dir === dir; })[0];
+  if (!l) { openPage("/" + dir + "/#start"); return; }
+  var go = l.done ? "Study again" : (l.f > 0 ? "Continue" : "Start lesson");
+  var note = l.done ? "You finished this lesson." : (l.f > 0 ? l.f + " of " + l.tot + " steps done" : l.tot + " steps");
+  var m = document.getElementById("ask");
+  m.innerHTML = '<div class="askcard" role="dialog" aria-modal="true" aria-labelledby="askt">' +
+    '<div class="askn' + (l.done ? " dn" : "") + '">' + (l.done ? "✓" : l.n) + "</div>" +
+    '<div class="askk">LESSON ' + l.n + " OF " + CURD.lessons.length + "</div>" +
+    '<div class="askt" id="askt">' + esc(l.t) + "</div>" +
+    (l.s ? '<div class="asks">' + esc(l.s) + "</div>" : "") +
+    '<div class="askp">' + s8(l, "100%") + '<div class="asknote">' + note + "</div></div>" +
+    '<button class="askgo">' + go + '</button><button class="asklater">Not now</button></div>';
+  m.classList.add("on");
+  m.querySelector(".askgo").onclick = function () { m.classList.remove("on"); openPage("/" + dir + "/#start"); };
+  m.querySelector(".asklater").onclick = function () { m.classList.remove("on"); };
+  m.querySelector(".askgo").focus();
+}
+document.getElementById("ask").addEventListener("click", function (e) { if (e.target.id === "ask") this.classList.remove("on"); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") document.getElementById("ask").classList.remove("on"); });
 document.getElementById("path").addEventListener("click", function (e) {
   var el = e.target.closest && e.target.closest("[data-dir]");
-  if (el) openPage("/" + el.getAttribute("data-dir") + "/#start");
+  if (el) askLesson(el.getAttribute("data-dir"));
 });
 document.getElementById("path").addEventListener("keydown", function (e) {
-  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".seg[data-dir]")) { e.preventDefault(); openPage("/" + e.target.getAttribute("data-dir") + "/#start"); }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".seg[data-dir]")) { e.preventDefault(); askLesson(e.target.getAttribute("data-dir")); }
 });
 
 /* tiles: her tiles in one row; in the app each one hands the tap to the app's own tile */
@@ -626,7 +747,7 @@ function testHooks() {
 /* follow the app's state live */
 function refresh() { render(false); }
 window.addEventListener("storage", function (e) {
-  if (e.key === null || e.key === "cam_prog" || e.key === "parlons:stars" || e.key === "origb1:level") refresh();
+  if (e.key === null || e.key === "cam_prog" || e.key === "parlons:stars" || e.key === "origb1:level" || e.key === "origb1:cpart") refresh();
 });
 window.addEventListener("pageshow", function (e) { if (e.persisted) refresh(); });
 window.addEventListener("focus", refresh);

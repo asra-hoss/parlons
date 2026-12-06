@@ -1345,7 +1345,7 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
      (iOS passes the safe areas into the frame) */
   #rh-layer iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
 </style>
-<div id="rh-layer" aria-hidden="true"><iframe src="/rocket-home/?v=14" title="Home"></iframe></div>
+<div id="rh-layer" aria-hidden="true"><iframe src="/rocket-home/?v=44" title="Home"></iframe></div>
 <script>
 (function () {
   var layer = document.getElementById("rh-layer");
@@ -1632,6 +1632,74 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
   new MutationObserver(sync).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "aria-current"] });
   setInterval(sync, 400);
   sync();
+})();
+</script>
+<script>
+/* C1 and C2 as two levels (Asra, Dec 6). The app itself keeps one "C1/C2" level, so all
+   progress and the shared advanced trackers stay as they are; the part (C1 or C2) is kept in
+   origb1:cpart. This splits the C1/C2 row in the level choosers into a C1 row and a C2 row,
+   and shows "C1" or "C2" wherever the app writes "C1/C2" (lesson-cover text with · or • is
+   left alone: older scripts read it). Home reads origb1:cpart too. */
+(function(){
+var KEY="origb1:cpart";
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lessons(p){var t=window.__T&&window.__T.c12;if(!t)return[];var out=[];t.forEach(function(d){d.forEach(function(l){if((l.dir.indexOf("c2-")>=0)===(p==="C2"))out.push(l)})});return out}
+function prog(){try{var o=JSON.parse(lsGet("cam_prog")||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}}
+function part(){var p=lsGet(KEY);if(p==="C1"||p==="C2")return p;var pr=prog(),c1=lessons("C1");return c1.length&&c1.every(function(l){return pr[l.key]&&pr[l.key].done})?"C2":"C1"}
+function setPart(p){try{localStorage.setItem(KEY,p);localStorage.setItem("parlons:level-updated-at",String(Date.now()))}catch(e){}
+  var f=document.querySelector("#rh-layer iframe");try{f&&f.contentWindow.rocketHomeRefresh&&f.contentWindow.rocketHomeRefresh()}catch(e){}}
+function sub(p){var ls=lessons(p),pr=prog(),d=0,cur=0;ls.forEach(function(l,i){if(pr[l.key]&&pr[l.key].done)d++;else if(!cur)cur=i+1});
+  if(!ls.length)return"";if(d===ls.length)return d+" / "+ls.length+" ✓";return d?"Lesson "+cur+" · "+d+" / "+ls.length:"Not started"}
+var busy=false,done=[];
+function splitRows(){
+  document.querySelectorAll('[data-level-row="C1/C2"]').forEach(function(row){
+    var box=row.parentNode;if(!box)return;
+    var sel=row.getAttribute("aria-pressed")==="true"||/ring-2/.test(row.className);
+    var locked=row.disabled||row.hasAttribute("data-level-locked");
+    var plain=locked?row:([].filter.call(box.querySelectorAll("[data-level-row]"),function(r){return r!==row&&!r.disabled&&!r.hasAttribute("data-level-locked")&&r.getAttribute("aria-pressed")!=="true"&&!/ring-2/.test(r.className)})[0]||row);
+    var sig=(sel?"s":"u")+(locked?"L":"")+part()+row.className+"|"+sub("C1")+"|"+sub("C2");
+    if(row.getAttribute("data-split-sig")===sig&&box.querySelector("[data-cpart-row]"))return;
+    row.setAttribute("data-split-sig",sig);row.style.display="none";
+    box.querySelectorAll("[data-cpart-row]").forEach(function(c){c.remove()});
+    ["C1","C2"].forEach(function(p){
+      var on=sel&&part()===p,c=(on?row:plain).cloneNode(true);
+      c.removeAttribute("data-level-row");c.removeAttribute("data-split-sig");c.setAttribute("data-cpart-row",p);c.style.display="";
+      if(c.hasAttribute("aria-pressed"))c.setAttribute("aria-pressed",on?"true":"false");
+      if(!on&&plain===row){c.className=c.className.replace(/\s*ring-2|\s*ring-\[[^\]]*\]|\s*bg-\[var\(--accent-soft\)\]/g,"");var dot=c.querySelector('[aria-hidden="true"]');if(dot)dot.remove()}
+      var spans=c.querySelectorAll("span span, span");var title=null,st=null;
+      [].forEach.call(c.querySelectorAll("span"),function(sp){if(sp.children.length)return;if(!title)title=sp;else if(!st)st=sp});
+      if(title)title.textContent=p;if(st&&!locked)st.textContent=sub(p);
+      if(locked){c.disabled=row.disabled;c.setAttribute("data-level-locked","true")}
+      c.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();if(row.disabled)return;setPart(p);
+        if(lsGet("origb1:level")!=="C1/C2"||!sel)row.click();
+        else{var x=[].filter.call(document.querySelectorAll("button"),function(b){return /^[×✕]$/.test(b.textContent.trim())&&b.getClientRects().length})[0];if(x)x.click()}
+        row.removeAttribute("data-split-sig");run()});
+      box.insertBefore(c,row);
+    });
+  });
+}
+function relabel(){
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    if(n.nodeValue.indexOf("C1/C2")<0||/[·•]/.test(n.nodeValue))return NodeFilter.FILTER_REJECT;
+    var e=n.parentElement;if(!e||e.closest("script,style,[data-cpart-row],#rh-layer"))return NodeFilter.FILTER_REJECT;
+    for(var a=e,k=0;a&&k<4;a=a.parentElement,k++)if(/C1\/C2\s*[·•]|[·•]\s*C1\/C2/.test((a.textContent||"").slice(0,600)))return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT}});
+  var list=[],n;while((n=w.nextNode()))list.push(n);var p=part();
+  list.forEach(function(t){var o=t.nodeValue;t.nodeValue=o.replace(/C1\/C2/g,p);done.push({n:t,orig:o,out:t.nodeValue})});
+  /* labels already switched: follow a later change between C1 and C2 */
+  done=done.filter(function(r){if(!r.n.isConnected||r.n.nodeValue!==r.out)return false;var v=r.orig.replace(/C1\/C2/g,p);if(v!==r.out){r.n.nodeValue=v;r.out=v}return true});
+}
+/* credit for the reward icons on Home (free Magnific licence asks for it): last line of Settings */
+function credit(){var h=[].filter.call(document.querySelectorAll("h1"),function(x){return x.textContent.trim()==="Settings"})[0];
+  if(!h||!h.parentElement||h.parentElement.querySelector("#rh-credit"))return;
+  var c=document.createElement("p");c.id="rh-credit";c.style.cssText="margin:28px 0 0;text-align:center;font:600 12px/1.4 system-ui,sans-serif;color:var(--dim,#8a8a96)";
+  c.innerHTML='Reward icons: image by <a href="https://www.magnific.com/free-vector/casino-ui-game-icon-set-with-chest-coin-heart-cartoon-vector-magic-kit-online-mobile-app-store-interface-with-hourglass-lightning-flask-star-glow-loot-object-collection-winner_71560115.htm" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">upklyak on Magnific</a>';
+  h.parentElement.appendChild(c)}
+function run(){if(busy)return;busy=true;try{splitRows();relabel();credit()}catch(e){}busy=false}
+var q=false;function soon(){if(q)return;q=true;requestAnimationFrame(function(){q=false;run()})}
+new MutationObserver(function(){if(!busy)soon()}).observe(document.body,{childList:true,subtree:true,characterData:true});
+window.addEventListener("storage",function(e){if(e.key===KEY||e.key==="origb1:level"||e.key==="cam_prog"){document.querySelectorAll("[data-split-sig]").forEach(function(r){r.removeAttribute("data-split-sig")});soon()}});
+run();
 })();
 </script>
 </body>
