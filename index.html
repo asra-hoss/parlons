@@ -1532,7 +1532,27 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
     })[0] || null;
   }
 
+  /* the app's Settings page has no Back button of its own: show one (top left) that
+     returns to Home, the same way the menu's Home item does (Asra, Dec 6) */
+  function settingsPage() {
+    return [].filter.call(document.querySelectorAll("h1"), function (h) {
+      return h.textContent.trim() === "Settings" && h.getBoundingClientRect().height > 0;
+    })[0] || null;
+  }
+  var setBack = document.createElement("button");
+  setBack.id = "rh-setback"; setBack.type = "button"; setBack.setAttribute("aria-label", "Back to Home");
+  setBack.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2z" fill="currentColor"/></svg>';
+  setBack.style.cssText = "position:fixed;z-index:2147483000;left:12px;top:calc(env(safe-area-inset-top, 0px) + 8px);" +
+    "width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#2f6bf0;display:none;" +
+    "align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer;padding:0";
+  setBack.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (build()) { var h = box.querySelector('.mitem[data-shell="Home"]'); if (h) h.click(); }
+  });
+  document.body.appendChild(setBack);
+
   function sync() {
+    setBack.style.display = (!layer.classList.contains("on") && settingsPage()) ? "flex" : "none";
     var pf = progressFrame();
     var n = appNav();
     var sp = !pf && !n && studyPlanPage();
