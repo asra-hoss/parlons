@@ -1345,20 +1345,7 @@ html.cl-cap{--cl-sat:env(safe-area-inset-top,0px);--cl-sab:env(safe-area-inset-b
      (iOS passes the safe areas into the frame) */
   #rh-layer iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
 </style>
-<div id="rh-layer" aria-hidden="true"><iframe src="/rocket-home/?v=12" title="Home"></iframe></div>
-<script>
-/* PREVIEW ONLY (Dec 6): chichilang.com/?home=preview shows the new per-level Home
-   (/rocket-home-preview/) in this tab, so Asra can try it in the real app before it goes
-   live; ?home=normal goes back. Without the switch nothing changes. */
-(function () {
-  try {
-    if (/[?&]home=preview\b/.test(location.search)) sessionStorage.setItem("rh-preview", "1");
-    if (/[?&]home=normal\b/.test(location.search)) sessionStorage.removeItem("rh-preview");
-    if (sessionStorage.getItem("rh-preview") === "1")
-      document.querySelector("#rh-layer iframe").src = "/rocket-home-preview/?v=1";
-  } catch (e) {}
-})();
-</script>
+<div id="rh-layer" aria-hidden="true"><iframe src="/rocket-home/?v=13" title="Home"></iframe></div>
 <script>
 (function () {
   var layer = document.getElementById("rh-layer");
