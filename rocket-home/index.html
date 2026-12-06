@@ -109,9 +109,10 @@
     -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C53 38 62 47 100 50C62 53 53 62 50 100C47 62 38 53 0 50C38 47 47 38 50 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
             mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C53 38 62 47 100 50C62 53 53 62 50 100C47 62 38 53 0 50C38 47 47 38 50 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
     animation:tw 1.6s ease-in-out infinite alternate; }
-  .lbl { position:absolute; text-align:center; font:700 12px/1.15 "Baloo 2",sans-serif; color:#8A7D70; }
+  .lbl { position:absolute; text-align:center; font:700 18px/1.15 "Baloo 2",sans-serif; color:#8A7D70; }   /* A1 names bigger (Asra, Dec 6) */
   /* A1 sunny */
-  .stop { position:absolute; width:62px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:800 25px "Baloo 2",sans-serif; }
+  #path button.ls.stop { font:800 32px "Baloo 2",sans-serif; padding-top:4px; }
+  .stop { position:absolute; width:72px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:800 32px "Baloo 2",sans-serif; }
   .stop.cur { background:#FF6B4A !important; color:#fff !important; box-shadow:0 7px 0 #D9472A,0 0 0 7px #FFE3D6; animation:pu 1.6s ease-in-out infinite; }
   .stop.done { background:#1FB5A0 !important; color:#fff !important; box-shadow:0 6px 0 #158F7E; }
   .stop.todo { background:#ECE7DF !important; color:#B3A893 !important; box-shadow:0 6px 0 #D2CABD; }
@@ -435,16 +436,16 @@ function W() { return document.getElementById("path").clientWidth || 424; }
 function sunny(D) {
   var items = [];
   D.lessons.forEach(function (l) { items.push(["s", l]); if (l.box) items.push(["c", l]); });
-  var G = 130, H = items.length * G + 120, c = W() / 2, xs = [0, 66, 96, 66, 0, -66, -96, -66], h = "";
+  var G = 164, H = items.length * G + 150, c = W() / 2, xs = [0, 66, 96, 66, 0, -66, -96, -66], h = "";
   items.forEach(function (it, j) {
-    var l = it[1], y = H - 96 - j * G, x = c + xs[j % 8];
+    var l = it[1], y = H - 120 - j * G, x = c + xs[j % 8];
     if (it[0] === "c") {
       var op = boxDone(D, l);
       h += '<div style="position:absolute;left:' + (x - 40) + "px;top:" + (y - 36) + "px;" + (op ? "" : "animation:wig 3.5s ease-in-out infinite") + '">' + chest(80, op, "", l) + "</div>";
     } else {
-      h += btn(l, "stop " + l.st, "left:" + (x - 31) + "px;top:" + (y - 36) + "px", l.n) +
-        '<div style="position:absolute;left:' + (x - 36) + "px;top:" + (y + 32) + 'px">' + s8(l) + "</div>" +
-        '<div class="lbl" style="left:' + (x - 75) + "px;top:" + (y + 56) + "px;width:150px;color:" + (l.st === "todo" ? "#8A7D70" : "#2B2420") + '">' + esc(l.t) + "</div>";
+      h += btn(l, "stop " + l.st, "left:" + (x - 36) + "px;top:" + (y - 36) + "px", l.n) +
+        '<div style="position:absolute;left:' + (x - 36) + "px;top:" + (y + 40) + 'px">' + s8(l) + "</div>" +
+        '<div class="lbl" style="left:' + (x - 105) + "px;top:" + (y + 64) + "px;width:210px;color:" + (l.st === "todo" ? "#8A7D70" : "#2B2420") + '">' + esc(l.t) + "</div>";
     }
   });
   return '<div class="mid"><div style="position:relative;height:' + H + 'px">' + h + "</div></div>";
