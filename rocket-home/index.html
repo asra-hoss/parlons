@@ -52,10 +52,11 @@
   #logo .chi2 { color:#ff8a75; font-size:21px; display:block; }
   #logo img { height:50px; width:auto; display:block; margin:0 auto; border-radius:13px; box-shadow:0 2px 6px rgba(0,0,0,.25); }
   .topbtn {
-    width:50px; height:50px; border-radius:50%; background:#fff; border:none; cursor:pointer;
-    display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.25);
+    width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,.55); border:1px solid rgba(43,36,32,.08); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 1px 4px rgba(43,36,32,.08);
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
   }
-  .topbtn svg { width:32px; height:32px; fill:#2f6bf0; }
+  .topbtn svg { width:28px; height:28px; fill:#6E6862; }   /* neutral, not blue (Asra, Dec 6) */
 
 
   /* ---------- tiles: one row under the top bar (Asra, Dec 6) ---------- */
@@ -210,6 +211,31 @@
   #topbar { margin:8px 14px 0; padding:0; }
   #lvcard { margin:16px 14px 0; }
   #tiles { margin:16px 14px 0; gap:6px; }
+  /* two rows: the four skills left, TCF big in the middle, the tools right (Asra, Dec 6) */
+  #tiles { display:grid; grid-template-columns:1fr 1fr 1fr 1.5fr 1fr 1fr 1fr; grid-template-rows:74px; gap:5px; }
+  .tile { height:auto; }
+  .tile img.ticon { height:34px; }
+  .tile .tname { font-size:9.5px; color:#173a75; }
+  
+  .t-tcf img.ticon { height:46px; }
+  .t-tcf .tname { font-size:10.5px; color:#173a75; }
+  /* bottom menu: icons only, the words are not needed (Asra, Dec 6) */
+  .mitem { font-size:0 !important; gap:0 !important; min-height:50px; position:relative; z-index:1; background:none !important; }
+  .mitem svg { width:27px; height:27px; fill:#8C8F96; transition:transform .35s cubic-bezier(.3,1.4,.5,1), fill .25s; }
+  .mitem.active svg { fill:#3B2C8A; transform:scale(1.18); }
+  /* liquid-glass lens under the current item, gliding between items (Asra, Dec 6) */
+  #menu { position:relative; background:rgba(255,255,255,.78); -webkit-backdrop-filter:blur(14px) saturate(1.6); backdrop-filter:blur(14px) saturate(1.6); }
+  #menu::before { content:""; position:absolute; top:6px; bottom:6px; left:6px; width:calc((100% - 12px) / 5); border-radius:18px;
+    background:linear-gradient(180deg, rgba(255,255,255,.75), rgba(237,232,255,.65));
+    border:1px solid rgba(255,255,255,.9);
+    box-shadow:inset 0 1px 2px rgba(255,255,255,.95), inset 0 -2px 4px rgba(43,58,85,.08), 0 6px 16px rgba(43,58,85,.14);
+    -webkit-backdrop-filter:blur(3px) saturate(1.8) brightness(1.05); backdrop-filter:blur(3px) saturate(1.8) brightness(1.05);
+    transition:transform .45s cubic-bezier(.3,1.25,.5,1); pointer-events:none; opacity:0; }
+  #menu:has(.mitem.active)::before { opacity:1; }
+  #menu:has(.mitem.active:nth-child(2))::before { transform:translateX(100%); }
+  #menu:has(.mitem.active:nth-child(3))::before { transform:translateX(200%); }
+  #menu:has(.mitem.active:nth-child(4))::before { transform:translateX(300%); }
+  #menu:has(.mitem.active:nth-child(5))::before { transform:translateX(400%); }
 </style>
 </head>
 <body>
@@ -331,7 +357,7 @@ function starfield() {
 }
 
 /* her own tile artwork, from the app's assets */
-var ICONS = {
+var ICONS = {   /* new icon set (Asra, Dec 6) */
   "Listening":  "/assets/home-v6-listening-6wpg6ncb.png",
   "Reading":    "/assets/home-v6-reading-sfcyhfw0.png",
   "Writing":    "/assets/home-v6-writing-44f92b51.png",
@@ -339,9 +365,10 @@ var ICONS = {
   "Flashcards": "/assets/home-v6-flashcards-02dc1c6b.png",
   "Grammar":    "/assets/home-v6-grammar-0cw9f3ma.png",
   "Practice":   "/assets/home-v6-practice-75q0cbf8.png",
+  "TCF":        "/rocket-home/ic/tcf.png",
   "Games":      "/rocket-home/games.png"
 };
-var TILES = ["Listening", "Reading", "Writing", "Speaking", "Flashcards", "Grammar", "Practice"];   /* Games tile removed (Asra, Dec 6) */
+var TILES = ["Listening", "Reading", "Writing", "TCF", "Speaking", "Flashcards", "Grammar"];   /* 3 | TCF | 3, Practice removed (Asra, Dec 6) */   /* Games tile removed (Asra, Dec 6) */
 
 var LEVELS = {
   A1: { key: "a1",  name: "Beginner",           style: "sunny" },
@@ -724,8 +751,8 @@ document.getElementById("path").addEventListener("keydown", function (e) {
   var z = document.getElementById("tiles");
   TILES.forEach(function (name) {
     var b = document.createElement("button");
-    b.className = "tile";
-    b.innerHTML = '<img class="ticon" src="' + ICONS[name] + '" alt=""><span class="tname">' + name + "</span>";
+    b.className = "tile t-" + name.toLowerCase();
+    b.innerHTML = '<img class="ticon" src="' + ICONS[name] + '" alt=""><span class="tname">' + (name === "TCF" ? "TCF Canada" : name) + "</span>";
     b.addEventListener("click", function () { toShell(name); });
     z.appendChild(b);
   });
