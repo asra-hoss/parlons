@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Lesson check</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:#F4F4F6}
+body{font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;color:#1F2328;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top,0) 0 calc(90px + env(safe-area-inset-bottom,0))}
+.hd{position:sticky;top:0;z-index:5;background:rgba(244,244,246,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:10px 14px 8px;display:flex;align-items:center;gap:8px}
+.nv{width:40px;height:40px;border-radius:12px;border:0;background:#fff;font-size:20px;color:#1F2328;cursor:pointer}
+.nv:disabled{opacity:.3}
+select{flex:1;height:40px;border-radius:12px;border:0;background:#fff;font:600 15px -apple-system,system-ui;padding:0 10px;color:#1F2328;min-width:0}
+.cnt{font-size:12.5px;color:#6E6E73;padding:0 16px 6px}
+.sec{background:#fff;border-radius:18px;margin:10px 12px;padding:14px}
+.sh{font-size:12px;font-weight:700;letter-spacing:.06em;color:#8E8E93;text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between}
+.fw{position:relative;overflow:hidden;border-radius:14px;background:#eee;margin-bottom:10px}
+.fw iframe{position:absolute;left:0;top:0;width:440px;border:0;transform-origin:0 0;pointer-events:none}
+.fw .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8E8E93;font-size:13px}
+.gc{border:1px solid #E8E8EC;border-radius:16px;padding:12px;margin-bottom:10px;font-family:Nunito,system-ui,sans-serif;overflow:hidden}
+.vg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.vc{border:1px solid #E8E8EC;border-radius:10px;padding:7px 7px 8px;min-height:62px}
+.vc b{display:block;font-size:13px;line-height:1.25}
+.vc span{display:block;font-size:11.5px;color:#4a78e0;margin-top:3px;line-height:1.25}
+.vc i{display:block;font-size:10.5px;color:#8E8E93;margin-top:3px;font-style:normal;line-height:1.25}
+.q{margin-top:12px;padding-top:12px;border-top:1px solid #EFEFF2}
+.q p{font-size:14px;font-weight:600;margin-bottom:8px}
+.yn{display:flex;gap:8px}
+.yn button{flex:1;height:44px;border-radius:12px;border:1.5px solid #E3E3E8;background:#fff;font:600 15px -apple-system,system-ui;color:#1F2328;cursor:pointer}
+.yn button.y.on{background:#15803D;border-color:#15803D;color:#fff}
+.yn button.n.on{background:#C2410C;border-color:#C2410C;color:#fff}
+textarea{width:100%;margin-top:8px;min-height:64px;border:1.5px solid #E3E3E8;border-radius:12px;padding:10px;font:15px -apple-system,system-ui;resize:vertical}
+.empty{font-size:14px;color:#8E8E93}
+.ft{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0));background:rgba(244,244,246,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;gap:8px;max-width:560px;margin:0 auto}
+.ft button{flex:1;height:48px;border-radius:14px;border:0;font:600 15px -apple-system,system-ui;cursor:pointer}
+.p{background:#1F2328;color:#fff}.s{background:#fff;color:#1F2328}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#1F2328;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+</style></head><body>
+<div class="hd"><button class="nv" id="prev" aria-label="Previous lesson">‹</button><select id="pick"></select><button class="nv" id="next" aria-label="Next lesson">›</button></div>
+<div class="cnt" id="cnt"></div>
+<div id="main"></div>
+<div class="ft"><button class="s" id="copy">Copy my notes</button><button class="p" id="go">Next lesson ›</button></div>
+<div id="toast"></div>
+<iframe id="probe" style="position:absolute;width:440px;height:900px;left:-9999px;top:0;border:0" aria-hidden="true"></iframe>
+<script>
+var IDS=["a1-a1-01", "a1-a1-02", "a1-a1-03", "a1-a1-04", "a1-a1-05", "a1-a1-06", "a1-a1-07", "a1-a1-08", "a1-a1-09", "a1-a1-10", "a1-a1-11", "a1-a1-12", "a1-a1-13", "a1-a1-14", "a1-a1-15", "a1-a1-16", "a1-a1-17", "a1-a1-18", "a1-a1-19", "a1-a1-20", "a1-a1-21", "a1-a1-22", "a1-a1-23", "a1-a1-24", "a1-a1-25", "a1-a1-26", "a1-a1-27", "a1-new-01", "a1-new-02", "a1-new-03", "a1-new-04", "a1-new-05", "a1-new-06", "a1-new-07", "a1-new-08", "a1-new-feliciter", "a2-a2-01", "a2-a2-02", "a2-a2-03", "a2-a2-04", "a2-a2-05", "a2-a2-06", "a2-a2-07", "a2-a2-08", "a2-a2-09", "a2-a2-10", "a2-a2-11", "a2-a2-12", "a2-a2-13", "a2-a2-14", "a2-a2-15", "a2-a2-16", "a2-a2-17", "a2-a2-18", "a2-new-adverbes-lieu", "a2-new-complement-nom", "a2-new-etudes", "b1-b1-01", "b1-b1-02", "b1-b1-03", "b1-b1-04", "b1-b1-05", "b1-b1-06", "b1-b1-07", "b1-b1-08", "b1-b1-09", "b1-b1-10", "b1-b1-11", "b1-b1-12", "b1-b1-13", "b1-b1-14", "b1-b1-15", "b1-b1-16", "b1-b1-17", "b1-b1-18", "b1-b1-19", "b1-b1-20", "b1-b1-21", "b1-b1-22", "b1-new-mode", "b2-b2-01", "b2-b2-02", "b2-b2-03", "b2-b2-04", "b2-b2-05", "b2-b2-06", "b2-b2-07", "b2-b2-08", "b2-b2-09", "b2-b2-10", "b2-b2-11", "b2-b2-12", "b2-b2-13", "b2-b2-14", "b2-b2-15", "b2-b2-16", "b2-b2-17", "b2-b2-18", "b2-b2-19", "b2-new-edu", "b2-new-mode", "b2-new-sport", "c1-new-connecteurs", "c1-new-negations", "c12-c1-01", "c12-c1-02", "c12-c1-03", "c12-c1-04", "c12-c1-05", "c12-c1-06", "c12-c1-07", "c12-c1-08", "c12-c1-09", "c12-c1-10", "c12-c1-11", "c12-c1-12", "c12-c1-13", "c12-c1-14", "c12-c1-15", "c12-c1-16", "c12-c2-01", "c12-c2-02", "c12-c2-03", "c12-c2-04", "c12-c2-05", "c12-c2-06", "c12-c2-07", "c12-c2-08", "c12-c2-09", "c12-c2-10", "c12-c2-11"];
+var K='rv:notes',cur=0,N=load();
+function $(x){return document.getElementById(x)}
+function load(){try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}}
+function save(){try{localStorage.setItem(K,JSON.stringify(N))}catch(e){}}
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){$('toast').classList.remove('on')},1800)}
+function mark(id){var n=N[id]||{};if(n.g==='no'||n.v==='no')return '✗ ';if(n.g==='ok'&&n.v==='ok')return '✓ ';return ''}
+function pick(){$('pick').innerHTML=IDS.map(function(id,i){return '<option value="'+i+'">'+mark(id)+id.toUpperCase()+'</option>'}).join('');$('pick').value=cur}
+function count(){var d=0;IDS.forEach(function(id){var n=N[id];if(n&&n.g&&n.v)d++});$('cnt').textContent='Lesson '+(cur+1)+' of '+IDS.length+' · '+d+' checked'}
+/* show one screen of the real lesson inside a frame */
+function frame(id,k,h,box){var w=box.clientWidth,s=w/440;box.style.height=Math.round(h*s)+'px';
+ var f=document.createElement('iframe');f.style.height=h+'px';f.style.transform='scale('+s+')';f.setAttribute('scrolling','no');f.setAttribute('tabindex','-1');
+ f.onload=function(){try{var d=f.contentDocument,sc=d.querySelectorAll('.scr');
+  var st=d.createElement('style');st.textContent='#hint,#dots,#rh-nav,audio{display:none!important}body{justify-content:flex-start!important;min-height:0!important;padding-top:8px!important}*{animation:none!important}';d.head.appendChild(st);
+  function on(){sc.forEach(function(x,j){x.classList.toggle('on',j===k)})}on();setTimeout(on,300);setTimeout(on,1200);
+  var ld=box.querySelector('.ld');if(ld)ld.remove()}catch(e){}};
+ f.src='/lesson-'+id+'/?review=1';box.appendChild(f)}
+function render(){var id=IDS[cur];pick();count();$('prev').disabled=cur===0;$('go').textContent=cur<IDS.length-1?'Next lesson ›':'Last lesson';
+ $('main').innerHTML='<div class="sec"><div class="sh"><span>Cover</span></div><div class="fw" id="cov"><div class="ld">Loading…</div></div></div><div class="sec" id="gs"><div class="sh"><span>Grammar cards</span><span id="gn"></span></div><div id="gl"><div class="empty">Loading…</div></div>'+qa('g','Do the grammar cards match the cover?')+'</div><div class="sec" id="vs"><div class="sh"><span>Vocabulary</span><span id="vn"></span></div><div id="vl"><div class="empty">Loading…</div></div>'+qa('v','Does the vocabulary match the cover?')+'</div>';
+ wire('g');wire('v');scrollTo(0,0);
+ frame(id,0,720,$('cov'));
+ var p=$('probe');p.onload=function(){if(IDS[cur]!==id)return;var d,w;try{d=p.contentDocument;w=p.contentWindow}catch(e){return}
+  var sc=[].slice.call(d.querySelectorAll('.scr')),g=[];
+  sc.forEach(function(x,j){var t=x.textContent;if(/GRAMMAR/.test(t)&&!/FLASHCARD/.test(t))g.push(j)});
+  $('gn').textContent=g.length?g.length+' card'+(g.length>1?'s':''):'';
+  var gl=$('gl');gl.innerHTML=g.length?'':'<div class="empty">No grammar card found in this lesson.</div>';
+  fetch('/lesson-'+id+'/').then(function(r){return r.text()}).then(function(h){if(IDS[cur]!==id)return;
+   var sd=new DOMParser().parseFromString(h,'text/html'),cards=[].filter.call(sd.querySelectorAll('span'),function(x){return x.textContent.trim()==='GRAMMAR'}).map(function(x){return x.parentElement.parentElement});
+   if(cards.length){$('gn').textContent=cards.length+' card'+(cards.length>1?'s':'');gl.innerHTML='';
+    cards.forEach(function(c){var b=document.createElement('div');b.className='gc';b.innerHTML=c.outerHTML;b.querySelectorAll('script,button,audio').forEach(function(z){z.remove()});gl.appendChild(b)});return}
+   var sg=[].filter.call(sd.querySelectorAll('.scr'),function(x){var t=x.textContent;return /GRAMMAR/.test(t)&&!/FLASHCARD/.test(t)});
+   if(sg.length>g.length){$('gn').textContent=sg.length+' cards';gl.innerHTML='';
+    sg.forEach(function(c){var b=document.createElement('div');b.className='gc';b.innerHTML=c.innerHTML;b.querySelectorAll('script,button,audio,.top,.x').forEach(function(z){z.remove()});gl.appendChild(b)});return}
+   g.forEach(function(j){var b=document.createElement('div');b.className='fw';b.innerHTML='<div class="ld">Loading…</div>';gl.appendChild(b);frame(id,j,760,b)})});
+  var V=[],seen={};
+  function add(a,b,c){a=(a||'').trim();var key=a.toLowerCase();if(!a||seen[key])return;seen[key]=1;V.push([a,b,c])}
+  if(w.DECK&&w.DECK.length)w.DECK.forEach(function(x){add(x.w,x.en,x.ex)});
+  d.querySelectorAll('.fcx').forEach(function(x){var f=x.querySelectorAll('.fcxf');if(f.length<2)return;var bk=f[1].children;add(f[0].textContent,bk[0]?bk[0].textContent:'',bk[1]?bk[1].textContent:'')});
+  $('vn').textContent=V.length?V.length+' words':'';
+  $('vl').innerHTML=V.length?'<div class="vg">'+V.map(function(v){return '<div class="vc"><b>'+esc(v[0])+'</b><span>'+esc(v[1])+'</span>'+(v[2]?'<i>'+esc(v[2])+'</i>':'')+'</div>'}).join('')+'</div>':'<div class="empty">No flashcards found in this lesson.</div>';
+ };
+ p.src='/lesson-'+id+'/?review=probe';}
+function qa(k,t){return '<div class="q"><p>'+t+'</p><div class="yn"><button class="y" data-k="'+k+'" data-a="ok">✓ Matches</button><button class="n" data-k="'+k+'" data-a="no">✗ Doesn’t match</button></div><textarea id="c'+k+'" placeholder="Your comment (optional)"></textarea></div>'}
+function wire(k){var id=IDS[cur],n=N[id]||{};
+ [].forEach.call(document.querySelectorAll('.yn button[data-k="'+k+'"]'),function(b){b.classList.toggle('on',n[k]===b.dataset.a);
+  b.onclick=function(){N[id]=N[id]||{};N[id][k]=b.dataset.a;save();wire(k);pick();count()}});
+ var ta=$('c'+k);ta.value=n[k+'c']||'';ta.oninput=function(){N[id]=N[id]||{};N[id][k+'c']=ta.value;save();pick()}}
+function go(i){if(i<0||i>=IDS.length)return;cur=i;try{localStorage.setItem('rv:cur',i)}catch(e){}render()}
+$('prev').onclick=function(){go(cur-1)};$('next').onclick=$('go').onclick=function(){go(cur+1)};
+$('pick').onchange=function(){go(+$('pick').value)};
+/* swipe left / right to change lesson */
+var sx=0,sy=0;document.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+document.addEventListener('touchend',function(e){if(/TEXTAREA|SELECT/.test(e.target.tagName))return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>80&&Math.abs(dy)<50)go(cur+(dx<0?1:-1))},{passive:true});
+$('copy').onclick=function(){var L=[];IDS.forEach(function(id){var n=N[id];if(!n)return;var a=[];
+  if(n.g)a.push('grammar '+(n.g==='ok'?'matches':'DOES NOT match')+(n.gc?' — '+n.gc:''));else if(n.gc)a.push('grammar — '+n.gc);
+  if(n.v)a.push('vocab '+(n.v==='ok'?'matches':'DOES NOT match')+(n.vc?' — '+n.vc:''));else if(n.vc)a.push('vocab — '+n.vc);
+  if(a.length)L.push(id.toUpperCase()+': '+a.join(' | '))});
+ var txt=L.length?'Lesson check notes\n'+L.join('\n'):'';if(!txt){toast('No notes yet');return}
+ (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){toast('Copied — paste it in the chat')},function(){prompt('Copy this:',txt)})};
+try{var c=+localStorage.getItem('rv:cur');if(c>=0&&c<IDS.length)cur=c}catch(e){}
+render();
+</script>
+</body></html>
