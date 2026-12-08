@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Expression orale — TCF Canada</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:#fff}
+body{font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;color:#1F2328;letter-spacing:-.01em;max-width:520px;margin:0 auto;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.v{display:none;min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));flex-direction:column}.v.on{display:flex}
+.ib{background:none;border:0;padding:8px;cursor:pointer;line-height:0}.ib svg{width:24px;height:24px;stroke:#1F2328;stroke-width:2.2;fill:none}
+.top{padding:8px 12px 0;display:flex;align-items:center;justify-content:space-between}.top .tt{font-size:15px;font-weight:600}
+h1{font-size:28px;font-weight:700;margin:10px 24px 0;letter-spacing:-.02em}.sub{font-size:14.5px;color:#6E6E73;margin:4px 24px 0}
+.h{font-size:12.5px;font-weight:600;color:#8E8E93;text-transform:uppercase;letter-spacing:.05em;margin:24px 24px 10px}
+.task{margin:0 24px;border:1px solid #E8E8EC;border-radius:16px;padding:14px 16px}.task+.task{margin-top:10px}
+.task .r{display:flex;justify-content:space-between;font-size:13px;color:#6E6E73}.task b{display:block;font-size:16px;font-weight:600;margin-top:4px}.task p{font-size:13.5px;color:#6E6E73;margin-top:4px;line-height:1.4}
+.btn{height:52px;border-radius:14px;border:0;font:600 16px -apple-system,system-ui,sans-serif;cursor:pointer}.p{background:#1F2328;color:#fff}.s{background:#F4F4F6;color:#1F2328}
+.wide{display:block;margin:22px 24px 0;width:calc(100% - 48px)}
+.list{margin:0 24px;border-top:1px solid #E8E8EC}.row{display:flex;padding:13px 0;border-bottom:1px solid #E8E8EC;font-size:15px;cursor:pointer}.row .m{margin-left:auto;font-size:13.5px;color:#6E6E73}.empty{margin:0 24px;font-size:14px;color:#8E8E93}
+.steps{display:flex;gap:6px;margin:12px 24px 0}.steps i{flex:1;height:3px;border-radius:2px;background:#E8E8EC}.steps i.on{background:#1F2328}
+.k{font-size:13px;color:#6E6E73;margin:14px 24px 0}
+.q{margin:8px 24px 0;font-size:17px;line-height:1.45;font-weight:500;padding:16px;background:#F7F7F9;border-radius:14px}
+.rec{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.ph{font-size:13px;font-weight:600;color:#8E8E93;text-transform:uppercase;letter-spacing:.05em}
+.clk{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mic{width:84px;height:84px;border-radius:50%;border:0;background:#1F2328;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mic svg{width:34px;height:34px;stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round}.mic.live{background:#C2410C;animation:pul 1.4s infinite}
+@keyframes pul{50%{box-shadow:0 0 0 14px rgba(194,65,12,.12)}}
+.hint{font-size:14px;color:#6E6E73;text-align:center;max-width:300px;line-height:1.4}
+audio{width:calc(100% - 48px);margin:0 24px}
+.foot{padding:14px 24px 22px;display:flex;gap:10px}.foot .btn{flex:1}
+.ans{margin:14px 24px 0;border:1px solid #E8E8EC;border-radius:14px;padding:14px 16px}.ans .r{display:flex;justify-content:space-between;font-size:13px;color:#6E6E73}.ans .tq{font-size:14px;font-weight:600;margin:6px 0 10px;line-height:1.4}.ans audio{width:100%;margin:0}
+.done{text-align:center;margin-top:30px}.done .ic{width:64px;height:64px;border-radius:50%;background:#F4F4F6;margin:0 auto;display:flex;align-items:center;justify-content:center}.done .ic svg{width:30px;height:30px;stroke:#1F2328;stroke-width:2.4;fill:none}.done b{display:block;font-size:22px;margin-top:16px}.done p{font-size:14.5px;color:#6E6E73;margin:8px 32px 0;line-height:1.45}
+.scroll{overflow:auto;flex:1;padding-bottom:10px}
+</style></head><body>
+<div class="v on" id="vHome">
+ <div class="top"><button class="ib" id="back" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+ <h1>Expression orale</h1><div class="sub">3 tâches · 12 min · enregistrement de votre voix</div>
+ <div class="h">Un test = 3 tâches</div>
+ <div class="task"><div class="r"><span>Tâche 1</span><span>2 min</span></div><b>Entretien dirigé</b><p>Présentez-vous : famille, études, travail, loisirs…</p></div>
+ <div class="task"><div class="r"><span>Tâche 2</span><span>2 min de préparation · 3 min 30</span></div><b>Exercice en interaction</b><p>Posez des questions dans une situation de la vie quotidienne</p></div>
+ <div class="task"><div class="r"><span>Tâche 3</span><span>4 min 30</span></div><b>Expression d’un point de vue</b><p>Donnez votre opinion sur un sujet et justifiez-la</p></div>
+ <button class="btn p wide" id="start">Commencer un test</button>
+ <div class="h">Mes tests</div><div id="hist"></div>
+</div>
+<div class="v" id="vTask">
+ <div class="top"><button class="ib" id="quit" aria-label="Quitter"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="tt">Expression orale</span><span style="width:40px"></span></div>
+ <div class="steps"><i></i><i></i><i></i></div>
+ <div class="k" id="kk"></div><div class="q" id="qq"></div>
+ <div class="rec"><div class="ph" id="ph"></div><div class="clk" id="clk">0:00</div><button class="mic" id="mic" aria-label="Enregistrer"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><div class="hint" id="hint"></div></div>
+ <audio id="pb" controls style="display:none"></audio>
+ <div class="foot"><button class="btn s" id="redo" style="display:none">Recommencer</button><button class="btn p" id="next" disabled style="opacity:.4">Tâche suivante</button></div>
+</div>
+<div class="v" id="vDone">
+ <div class="top"><button class="ib" id="close" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="tt">Test envoyé</span><span style="width:40px"></span></div>
+ <div class="scroll"><div class="done"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div><b>Bravo, test terminé !</b><p>Vos 3 enregistrements sont gardés sur ce téléphone. La correction de l’IA (niveau NCLC et conseils) apparaîtra ici.</p></div><div id="answers"></div></div>
+ <div class="foot"><button class="btn p" id="again">Nouveau test</button></div>
+</div>
+<script>
+(function(){
+var T1='Présentez-vous : parlez de vous, de votre famille, de vos études ou de votre travail, de vos loisirs et de vos projets.';
+var DUR=[120,210,270], PREP=[0,120,0], NAMES=['Entretien dirigé','Exercice en interaction','Point de vue'];
+var bank=null,cur=null,tick=null,rec=null,chunks=[],stream=null;
+function $(i){return document.getElementById(i)}
+function show(v){['vHome','vTask','vDone'].forEach(function(x){$(x).classList.toggle('on',x===v)});scrollTo(0,0)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function esc(t){return String(t).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function mmss(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+fetch('bank.json').then(function(r){return r.json()}).then(function(b){bank=b});
+/* recordings are kept in IndexedDB on the phone */
+var dbp=new Promise(function(res){var r=indexedDB.open('tcf-eo',1);r.onupgradeneeded=function(){r.result.createObjectStore('tests',{keyPath:'at'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){res(null)}});
+function all(cb){dbp.then(function(db){if(!db)return cb([]);var o=[];db.transaction('tests').objectStore('tests').openCursor().onsuccess=function(e){var c=e.target.result;if(c){o.push(c.value);c.continue()}else cb(o)}})}
+function put(t){dbp.then(function(db){if(db)db.transaction('tests','readwrite').objectStore('tests').put(t)})}
+function hist(){all(function(L){var h=$('hist');if(!L.length){h.innerHTML='<div class="empty">Aucun test pour le moment.</div>';return}
+ h.innerHTML='<div class="list">'+L.slice().reverse().map(function(t){return '<div class="row" data-at="'+t.at+'">Test du '+new Date(t.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'<span class="m">Correction à venir</span></div>'}).join('')+'</div>';
+ [].forEach.call(h.querySelectorAll('.row'),function(r){r.onclick=function(){all(function(A){done(A.filter(function(x){return x.at==r.dataset.at})[0])})}})})}
+function start(){if(!bank){setTimeout(start,200);return}cur={topics:[T1,pick(bank['2']),pick(bank['3'])],audio:[null,null,null],i:0};show('vTask');task()}
+function task(){var i=cur.i;clearInterval(tick);[].forEach.call(document.querySelectorAll('.steps i'),function(e,j){e.classList.toggle('on',j<=i)});
+ $('kk').textContent='Tâche '+(i+1)+' sur 3 · '+NAMES[i]+' · '+mmss(DUR[i]);$('qq').textContent=cur.topics[i];
+ $('pb').style.display='none';$('redo').style.display='none';$('next').disabled=true;$('next').style.opacity=.4;$('next').textContent=i<2?'Tâche suivante':'Envoyer';$('mic').style.display='';
+ if(PREP[i]){var s=PREP[i];$('ph').textContent='Préparation';$('clk').textContent=mmss(s);$('hint').textContent='Préparez vos questions. Touchez le micro pour commencer plus tôt.';
+  tick=setInterval(function(){s--;$('clk').textContent=mmss(Math.max(0,s));if(s<=0){clearInterval(tick);go()}},1000)}
+ else{$('ph').textContent='Prêt';$('clk').textContent=mmss(DUR[i]);$('hint').textContent='Touchez le micro pour commencer à parler.'}}
+function go(){if(rec&&rec.state==='recording'){stop();return}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){stream=st;clearInterval(tick);chunks=[];rec=new MediaRecorder(st);rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+  rec.onstop=function(){var b=new Blob(chunks,{type:rec.mimeType||'audio/mp4'});cur.audio[cur.i]=b;$('pb').src=URL.createObjectURL(b);$('pb').style.display='';$('redo').style.display='';$('next').disabled=false;$('next').style.opacity=1;$('mic').style.display='none';$('ph').textContent='Enregistré';$('hint').textContent='Écoutez-vous, puis continuez.';stream.getTracks().forEach(function(t){t.stop()})};
+  rec.start();$('mic').classList.add('live');$('ph').textContent='Enregistrement';$('hint').textContent='Parlez. Touchez le micro pour arrêter.';var s=DUR[cur.i];$('clk').textContent=mmss(s);
+  tick=setInterval(function(){s--;$('clk').textContent=mmss(Math.max(0,s));if(s<=0)stop()},1000)})
+ .catch(function(){$('hint').textContent='Autorisez le micro pour enregistrer votre réponse.'})}
+function stop(){clearInterval(tick);$('mic').classList.remove('live');if(rec&&rec.state==='recording')rec.stop()}
+$('mic').onclick=go;$('redo').onclick=function(){cur.audio[cur.i]=null;task()};
+$('next').onclick=function(){if(cur.i<2){cur.i++;task()}else{var t={at:Date.now(),topics:cur.topics,audio:cur.audio};put(t);done(t)}};
+$('quit').onclick=function(){if(confirm('Quitter ce test ?')){stop();clearInterval(tick);show('vHome');hist()}};
+function done(t){if(!t)return;$('answers').innerHTML=t.topics.map(function(q,i){return '<div class="ans"><div class="r"><span>Tâche '+(i+1)+'</span></div><div class="tq">'+esc(q)+'</div><audio controls data-i="'+i+'"></audio></div>'}).join('');
+ [].forEach.call($('answers').querySelectorAll('audio'),function(a){var b=t.audio[+a.dataset.i];if(b)a.src=URL.createObjectURL(b);else a.outerHTML='<i style="color:#8E8E93;font-size:14px">Pas d’enregistrement</i>'});show('vDone')}
+$('start').onclick=start;$('again').onclick=start;$('close').onclick=function(){show('vHome');hist()};
+$('back').onclick=function(){if(history.length>1)history.back();else location.href='/tcf/'};
+hist();
+})();
+</script>
+</body></html>

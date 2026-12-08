@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Compréhension écrite — TCF Canada</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:#fff}
+body{font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;color:#1F2328;letter-spacing:-.01em;max-width:520px;margin:0 auto;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.v{display:none;min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));flex-direction:column}.v.on{display:flex}
+.ib{background:none;border:0;padding:8px;cursor:pointer;line-height:0}.ib svg{width:24px;height:24px;stroke:#1F2328;stroke-width:2.2;fill:none}
+.top{padding:8px 12px 0;display:flex;align-items:center;justify-content:space-between}.top .tt{font-size:15px;font-weight:600}.top .tm{font-size:15px;color:#6E6E73;font-variant-numeric:tabular-nums;padding-right:8px;min-width:54px;text-align:right}
+h1{font-size:28px;font-weight:700;margin:10px 24px 0;letter-spacing:-.02em}.sub{font-size:14.5px;color:#6E6E73;margin:4px 24px 0}
+.h{font-size:12.5px;font-weight:600;color:#8E8E93;text-transform:uppercase;letter-spacing:.05em;margin:24px 24px 10px}
+.list{margin:0 24px 20px;border-top:1px solid #E8E8EC}.row{display:flex;align-items:center;padding:14px 0;border-bottom:1px solid #E8E8EC;font-size:15.5px;cursor:pointer}.row .n{font-weight:600;width:96px}.row .m{color:#6E6E73;font-size:13.5px}.row .s{margin-left:auto;font-size:13.5px;font-weight:600}.row .s.todo{color:#8E8E93;font-weight:500}
+.bar{height:3px;background:#E8E8EC;margin:12px 24px 0;border-radius:2px}.bar i{display:block;height:100%;background:#1F2328;border-radius:2px;transition:width .3s}
+.k{font-size:13px;color:#6E6E73;margin:10px 24px 0}
+.doc{margin:12px 24px 0;padding:16px;background:#F7F7F9;border-radius:14px;font-size:15px;line-height:1.55;white-space:pre-line;max-height:44vh;overflow:auto}
+.ask{margin:18px 24px 12px;font-size:18px;font-weight:600;line-height:1.35}
+.opt{margin:0 24px 10px;border:1px solid #E3E3E8;border-radius:14px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start;font-size:15.5px;background:#fff;cursor:pointer;text-align:left;width:calc(100% - 48px);font-family:inherit;color:inherit;line-height:1.4}
+.opt .l{font-size:14px;font-weight:600;color:#8E8E93;width:14px;flex:none;padding-top:1px}
+.opt.sel{border-color:#1F2328;box-shadow:0 0 0 1px #1F2328}.opt.sel .l{color:#1F2328}
+.opt.ok{border-color:#15803D;box-shadow:0 0 0 1px #15803D}.opt.ok .l{color:#15803D}.opt.no{border-color:#C2410C;box-shadow:0 0 0 1px #C2410C}.opt.no .l{color:#C2410C}
+.foot{margin-top:auto;padding:14px 24px 22px;display:flex;flex-direction:column;gap:10px}
+.btn{height:52px;border-radius:14px;border:0;font:600 16px -apple-system,system-ui,sans-serif;cursor:pointer}.p{background:#1F2328;color:#fff}.s{background:#F4F4F6;color:#1F2328}.btn:disabled{opacity:.35}
+.score{text-align:center;margin-top:26px}.score .kk{font-size:13px;color:#6E6E73}.score .vv{font-size:52px;font-weight:700;letter-spacing:-.03em;margin-top:2px}.score .dd{font-size:15px;color:#6E6E73}
+.note{margin:14px 24px 0;font-size:12.5px;color:#8E8E93;text-align:center;line-height:1.4}
+.rv{margin:0 24px;border-top:1px solid #E8E8EC}.rq{padding:12px 0;border-bottom:1px solid #E8E8EC;font-size:14px;line-height:1.45}.rq b{font-weight:600}.rq .y{color:#C2410C}.rq .g{color:#15803D;font-weight:600}
+.scroll{overflow:auto;flex:1}
+</style></head><body>
+<div class="v on" id="vHome">
+ <div class="top"><button class="ib" id="back" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+ <h1>Compréhension écrite</h1><div class="sub">Lisez le document et choisissez la bonne réponse</div>
+ <div class="h">Séries</div><div class="list" id="series"></div>
+</div>
+<div class="v" id="vQ">
+ <div class="top"><button class="ib" id="quit" aria-label="Quitter"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="tt" id="qt"></span><span class="tm" id="timer"></span></div>
+ <div class="bar"><i id="prog"></i></div><div class="k" id="kk"></div>
+ <div class="scroll"><div class="doc" id="doc"></div><div class="ask" id="ask"></div><div id="opts"></div></div>
+ <div class="foot"><button class="btn p" id="val" disabled>Valider</button></div>
+</div>
+<div class="v" id="vRes">
+ <div class="top"><button class="ib" id="close" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="tt" id="rt"></span><span style="width:40px"></span></div>
+ <div class="scroll">
+  <div class="score"><div class="kk">Niveau estimé</div><div class="vv" id="nclc"></div><div class="dd" id="cnt"></div></div>
+  <div class="note">Estimation à partir de vos bonnes réponses. La correction détaillée de l’IA arrivera ici.</div>
+  <div class="h">Vos erreurs</div><div class="rv" id="rev"></div>
+ </div>
+ <div class="foot"><button class="btn p" id="again">Refaire cette série</button><button class="btn s" id="home">Autres séries</button></div>
+</div>
+<script>
+(function(){
+var KEY='tcf:ce:results',B=[],T=null,i=0,ans=[],tick=null,end=0;
+function $(x){return document.getElementById(x)}
+function show(v){['vHome','vQ','vRes'].forEach(function(x){$(x).classList.toggle('on',x===v)});scrollTo(0,0)}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+function esc(t){return String(t).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+/* rough NCLC estimate from the share of correct answers (an estimate, not the official scale) */
+function nclc(p){return p>=.9?'NCLC 10':p>=.8?'NCLC 9':p>=.7?'NCLC 8':p>=.6?'NCLC 7':p>=.5?'NCLC 6':p>=.4?'NCLC 5':p>=.3?'NCLC 4':'NCLC 3 ou moins'}
+function list(){var R=load();$('series').innerHTML=B.map(function(t,k){var r=R[t.test];return '<div class="row" data-k="'+k+'"><span class="n">Série '+t.test+'</span><span class="m">'+t.q.length+' questions</span><span class="s'+(r?'':' todo')+'">'+(r?r.n:'Commencer')+'</span></div>'}).join('');
+ [].forEach.call($('series').querySelectorAll('.row'),function(r){r.onclick=function(){start(B[+r.dataset.k])}})}
+fetch('bank.json').then(function(r){return r.json()}).then(function(b){B=b.sort(function(a,c){return a.test-c.test});list()});
+function start(t){T=t;i=0;ans=[];end=Date.now()+Math.round(t.q.length*1.55*60000);$('qt').textContent='Série '+t.test;show('vQ');q();clearInterval(tick);tick=setInterval(clock,500);clock()}
+function clock(){var s=Math.max(0,Math.round((end-Date.now())/1000));$('timer').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s){clearInterval(tick);res()}}
+function q(){var Q=T.q[i];$('prog').style.width=(i/T.q.length*100)+'%';$('kk').textContent='Question '+(i+1)+' sur '+T.q.length;
+ $('doc').textContent=Q.text||'';$('doc').style.display=Q.text?'':'none';$('ask').textContent=Q.q;
+ $('opts').innerHTML=Q.o.map(function(o,j){return '<button class="opt" data-j="'+j+'"><span class="l">'+'ABCD'[j]+'</span><span>'+esc(o)+'</span></button>'}).join('');
+ $('val').disabled=true;$('val').textContent=i<T.q.length-1?'Valider':'Terminer';
+ [].forEach.call($('opts').querySelectorAll('.opt'),function(b){b.onclick=function(){[].forEach.call($('opts').children,function(x){x.classList.remove('sel')});b.classList.add('sel');ans[i]=+b.dataset.j;$('val').disabled=false}});
+ $('vQ').querySelector('.scroll').scrollTop=0}
+$('val').onclick=function(){if(i<T.q.length-1){i++;q()}else res()};
+$('quit').onclick=function(){if(confirm('Quitter cette série ?')){clearInterval(tick);show('vHome');list()}};
+function res(){clearInterval(tick);var ok=0;T.q.forEach(function(Q,k){if(ans[k]===Q.a)ok++});var p=ok/T.q.length,n=nclc(p);
+ var R=load();R[T.test]={n:n,ok:ok,tot:T.q.length,at:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}
+ $('rt').textContent='Résultats · Série '+T.test;$('nclc').textContent=n;$('cnt').textContent=ok+' / '+T.q.length+' bonnes réponses';
+ var wrong=T.q.map(function(Q,k){return{Q:Q,k:k}}).filter(function(x){return ans[x.k]!==x.Q.a});
+ $('rev').innerHTML=wrong.length?wrong.map(function(x){var a=ans[x.k];return '<div class="rq"><b>'+(x.k+1)+'. '+esc(x.Q.q)+'</b><br>'+(a!=null?'<span class="y">Votre réponse : '+esc(x.Q.o[a])+'</span><br>':'<span class="y">Sans réponse</span><br>')+'<span class="g">Bonne réponse : '+esc(x.Q.o[x.Q.a])+'</span></div>'}).join(''):'<div class="rq">Aucune erreur, bravo !</div>';
+ show('vRes')}
+$('again').onclick=function(){start(T)};$('home').onclick=$('close').onclick=function(){show('vHome');list()};
+$('back').onclick=function(){if(history.length>1)history.back();else location.href='/tcf/'};
+})();
+</script>
+</body></html>
