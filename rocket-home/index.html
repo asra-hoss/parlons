@@ -753,7 +753,7 @@ document.getElementById("path").addEventListener("keydown", function (e) {
     var b = document.createElement("button");
     b.className = "tile t-" + name.toLowerCase();
     b.innerHTML = '<img class="ticon" src="' + ICONS[name] + '" alt=""><span class="tname">' + (name === "TCF" ? "TCF Canada" : name) + "</span>";
-    b.addEventListener("click", function () { toShell(name); });
+    b.addEventListener("click", function () { if (name === "TCF") openPage("/tcf/"); else toShell(name); });   /* TCF opens its own page (Asra, Dec 8) */
     z.appendChild(b);
   });
 })();
