@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Expression écrite — TCF Canada</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:#fff}
+body{font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;color:#1F2328;letter-spacing:-.01em;max-width:520px;margin:0 auto;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.v{display:none;min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));flex-direction:column}.v.on{display:flex}
+.ib{background:none;border:0;padding:8px;cursor:pointer;line-height:0}.ib svg{width:24px;height:24px;stroke:#1F2328;stroke-width:2.2;fill:none}
+.top{padding:8px 12px 0;display:flex;align-items:center;justify-content:space-between}
+.top .tt{font-size:15px;font-weight:600}.top .tm{font-size:15px;color:#6E6E73;font-variant-numeric:tabular-nums;padding-right:8px;min-width:54px;text-align:right}
+h1{font-size:28px;font-weight:700;margin:10px 24px 0;letter-spacing:-.02em}
+.sub{font-size:14.5px;color:#6E6E73;margin:4px 24px 0}
+.h{font-size:12.5px;font-weight:600;color:#8E8E93;text-transform:uppercase;letter-spacing:.05em;margin:24px 24px 10px}
+.task{margin:0 24px;border:1px solid #E8E8EC;border-radius:16px;padding:14px 16px}.task+.task{margin-top:10px}
+.task .r{display:flex;justify-content:space-between;font-size:13px;color:#6E6E73}.task b{display:block;font-size:16px;font-weight:600;margin-top:4px}.task p{font-size:13.5px;color:#6E6E73;margin-top:4px;line-height:1.4}
+.btn{height:52px;border-radius:14px;border:0;font:600 16px -apple-system,system-ui,sans-serif;cursor:pointer}
+.p{background:#1F2328;color:#fff}.s{background:#F4F4F6;color:#1F2328}
+.wide{display:block;margin:22px 24px 0;width:calc(100% - 48px)}
+.list{margin:0 24px;border-top:1px solid #E8E8EC}.row{display:flex;padding:13px 0;border-bottom:1px solid #E8E8EC;font-size:15px;cursor:pointer}.row .m{margin-left:auto;font-size:13.5px;color:#6E6E73}
+.empty{margin:0 24px;font-size:14px;color:#8E8E93}
+.steps{display:flex;gap:6px;margin:12px 24px 0}.steps i{flex:1;height:3px;border-radius:2px;background:#E8E8EC}.steps i.on{background:#1F2328}
+.k{font-size:13px;color:#6E6E73;margin:14px 24px 0}
+.q{max-height:42vh;overflow:auto;margin:8px 24px 0;font-size:16px;line-height:1.45;font-weight:500;padding:14px 16px;background:#F7F7F9;border-radius:14px}
+textarea{margin:14px 24px 0;flex:1;min-height:200px;border:1px solid #E3E3E8;border-radius:14px;padding:14px 16px;font:15.5px/1.55 -apple-system,system-ui,sans-serif;color:#1F2328;resize:none;outline:none;width:calc(100% - 48px)}
+textarea:focus{border-color:#1F2328}
+.meta{display:flex;justify-content:space-between;margin:10px 24px 0;font-size:13px;color:#6E6E73}.meta .bad{color:#C2410C}
+.foot{padding:14px 24px 22px;display:flex;gap:10px}.foot .btn{flex:1}.foot .s{flex:0 0 auto;padding:0 18px;display:flex;align-items:center;gap:6px}
+.foot .s svg{width:18px;height:18px;stroke:#1F2328;stroke-width:2;fill:none;stroke-linecap:round}
+.done{text-align:center;margin-top:40px}.done .ic{width:64px;height:64px;border-radius:50%;background:#F4F4F6;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.done .ic svg{width:30px;height:30px;stroke:#1F2328;stroke-width:2.4;fill:none}.done b{display:block;font-size:22px;margin-top:16px}.done p{font-size:14.5px;color:#6E6E73;margin:8px 32px 0;line-height:1.45}
+.ans{margin:18px 24px 0;border:1px solid #E8E8EC;border-radius:14px;padding:14px 16px}.ans+.ans{margin-top:10px}
+.ans .r{display:flex;justify-content:space-between;font-size:13px;color:#6E6E73}.ans .tq{font-size:14px;font-weight:600;margin-top:6px;line-height:1.4}.ans .ta{font-size:14px;color:#3A3A3F;margin-top:8px;line-height:1.5;white-space:pre-wrap}
+.scroll{overflow:auto;flex:1;padding-bottom:10px}
+</style></head><body>
+
+<!-- 1. section page -->
+<div class="v on" id="vHome">
+ <div class="top"><button class="ib" id="back" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+ <h1>Expression écrite</h1>
+ <div class="sub">3 tâches · 60 min · sujets tirés au hasard</div>
+ <div class="h">Un test = 3 tâches</div>
+ <div class="task"><div class="r"><span>Tâche 1</span><span>60 – 120 mots</span></div><b>Message court</b><p>Écrire un message à un ami, un voisin, un collègue…</p></div>
+ <div class="task"><div class="r"><span>Tâche 2</span><span>120 – 150 mots</span></div><b>Article ou récit</b><p>Raconter une expérience sur un blog, un forum…</p></div>
+ <div class="task"><div class="r"><span>Tâche 3</span><span>120 – 180 mots</span></div><b>Donner son opinion</b><p>Présenter deux points de vue, puis donner le vôtre</p></div>
+ <button class="btn p wide" id="start">Commencer un test</button>
+ <div class="h">Mes tests</div>
+ <div id="hist"></div>
+</div>
+
+<!-- 2. writing -->
+<div class="v" id="vWrite">
+ <div class="top"><button class="ib" id="quit" aria-label="Quitter"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="tt">Expression écrite</span><span class="tm" id="timer">60:00</span></div>
+ <div class="steps"><i></i><i></i><i></i></div>
+ <div class="k" id="kk"></div>
+ <div class="q" id="qq"></div>
+ <textarea id="ta" placeholder="Écrivez votre texte ici…" spellcheck="false" autocapitalize="sentences"></textarea>
+ <div class="meta"><span id="wc">0 mot</span><span id="sv"></span></div>
+ <div class="foot"><button class="btn s" id="prev" style="display:none">Précédente</button><label class="btn s" style="justify-content:center"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Importer<input type="file" id="up" accept=".txt,text/plain" hidden></label><button class="btn p" id="next">Tâche suivante</button></div>
+</div>
+
+<!-- 3. submitted -->
+<div class="v" id="vDone">
+ <div class="top"><button class="ib" id="close" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="tt">Test envoyé</span><span style="width:40px"></span></div>
+ <div class="scroll">
+  <div class="done"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div><b>Bravo, test terminé !</b><p id="note">Vos 3 textes sont enregistrés. La correction de l’IA (niveau NCLC, corrections et conseils) apparaîtra ici.</p></div>
+  <div id="answers"></div>
+ </div>
+ <div class="foot"><button class="btn p" id="again">Nouveau test</button></div>
+</div>
+
+<script>
+(function(){
+var KEY='tcf:ee:tests', DRAFT='tcf:ee:draft';
+var LIM=[[60,120],[120,150],[120,180]], NAMES=['Message court','Article ou récit','Donner son opinion'];
+var bank=null, cur=null, tick=null;
+function $(i){return document.getElementById(i)}
+function show(v){['vHome','vWrite','vDone'].forEach(function(x){$(x).classList.toggle('on',x===v)});window.scrollTo(0,0)}
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function words(t){return (t.trim().match(/[^\s]+/g)||[]).length}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function esc(t){return String(t).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+fetch('bank.json').then(function(r){return r.json()}).then(function(b){bank=b});
+
+function hist(){
+  var L=load(KEY,[]),h=$('hist');
+  if(!L.length){h.innerHTML='<div class="empty">Aucun test pour le moment.</div>';return}
+  h.innerHTML='<div class="list">'+L.slice().reverse().map(function(t,i){var d=new Date(t.at);return '<div class="row" data-i="'+(L.length-1-i)+'">Test du '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'<span class="m">'+(t.fb?esc(t.fb):'Correction à venir')+'</span></div>'}).join('')+'</div>';
+  [].forEach.call(h.querySelectorAll('.row'),function(r){r.onclick=function(){done(load(KEY,[])[+r.dataset.i])}});
+}
+function start(){
+  if(!bank){setTimeout(start,200);return}
+  var d=load(DRAFT,null);
+  cur=d&&d.topics?d:{topics:[pick(bank['1']),pick(bank['2']),pick(bank['3'])],texts:['','',''],i:0,end:Date.now()+60*60000};
+  save(DRAFT,cur); show('vWrite'); render(); clock();
+}
+function render(){
+  var i=cur.i; [].forEach.call(document.querySelectorAll('.steps i'),function(e,j){e.classList.toggle('on',j<=i)});
+  $('kk').textContent='Tâche '+(i+1)+' sur 3 · '+NAMES[i]+' · '+LIM[i][0]+' à '+LIM[i][1]+' mots';
+  var qt=cur.topics[i]; if(i===2&&!/Document ?1/.test(qt)) qt='Sujet : '+qt.replace(/[.\s]+$/,'')+'.\n\nPrésentez les arguments pour et contre, puis donnez votre opinion de façon argumentée.'; $('qq').innerHTML=esc(qt).replace(/\n/g,'<br>').replace(/\s*(Document ?(\d))\s*:?\s*/g,function(m,a,n){return '<br><br><b>Document '+n+'</b><br>'}).replace(/^<br><br>/,''); $('ta').value=cur.texts[i]; count();
+  $('prev').style.display=i?'':'none'; $('next').textContent=i<2?'Tâche suivante':'Envoyer';
+}
+function count(){var n=words($('ta').value),l=LIM[cur.i],e=$('wc');e.textContent=n+(n>1?' mots':' mot');e.className=(n&&(n<l[0]||n>l[1]))?'bad':''}
+function clock(){clearInterval(tick);tick=setInterval(function(){var s=Math.max(0,Math.round((cur.end-Date.now())/1000));$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(!s){clearInterval(tick);finish()}},500)}
+var st;$('ta').addEventListener('input',function(){cur.texts[cur.i]=this.value;count();clearTimeout(st);st=setTimeout(function(){save(DRAFT,cur);$('sv').textContent='Brouillon enregistré'},500)});
+$('up').addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$('ta').value=String(r.result);$('ta').dispatchEvent(new Event('input'))};r.readAsText(f);this.value=''});
+$('next').onclick=function(){if(cur.i<2){cur.i++;save(DRAFT,cur);render()}else if(confirm('Envoyer vos 3 textes ?'))finish()};
+$('prev').onclick=function(){cur.i--;save(DRAFT,cur);render()};
+$('quit').onclick=function(){if(confirm('Quitter ? Votre brouillon est gardé.')){clearInterval(tick);show('vHome');hist()}};
+function finish(){clearInterval(tick);var t={at:Date.now(),topics:cur.topics,texts:cur.texts,fb:''};var L=load(KEY,[]);L.push(t);save(KEY,L);localStorage.removeItem(DRAFT);cur=null;done(t)}
+function done(t){
+  $('answers').innerHTML=t.topics.map(function(q,i){return '<div class="ans"><div class="r"><span>Tâche '+(i+1)+'</span><span>'+words(t.texts[i])+' mots</span></div><div class="tq">'+esc(q)+'</div><div class="ta">'+(esc(t.texts[i])||'<i style="color:#8E8E93">Pas de texte</i>')+'</div></div>'}).join('');
+  show('vDone');
+}
+$('start').onclick=start; $('again').onclick=function(){start()}; $('close').onclick=function(){show('vHome');hist()};
+$('back').onclick=function(){if(history.length>1)history.back();else location.href='/tcf/'};
+hist();
+if(load(DRAFT,null)){$('start').textContent='Reprendre mon test'}
+})();
+</script>
+</body></html>

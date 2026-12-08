@@ -38,6 +38,6 @@ h1{font-size:30px;font-weight:700;margin:16px 24px 0;letter-spacing:-.02em}
 </div>
 <div id="toast" style="position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1F2328;color:#fff;padding:11px 18px;border-radius:12px;font-size:14.5px;opacity:0;transition:opacity .2s;pointer-events:none">Bientôt disponible</div>
 <script>
-var to;document.querySelectorAll('.t,.lk').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById('toast');t.style.opacity=1;clearTimeout(to);to=setTimeout(function(){t.style.opacity=0},1600)})});
+var to;document.querySelectorAll('.t,.lk').forEach(function(b){b.addEventListener('click',function(){if(/Expression écrite/.test(b.textContent)){location.href='/tcf/ecrite/';return}var t=document.getElementById('toast');t.style.opacity=1;clearTimeout(to);to=setTimeout(function(){t.style.opacity=0},1600)})});
 document.getElementById('back').addEventListener('click',function(e){if(history.length>1){e.preventDefault();history.back()}});
 </script></body></html>
