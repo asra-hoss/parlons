@@ -21,6 +21,7 @@ select{flex:1;height:40px;border-radius:12px;border:0;background:#fff;font:600 1
 .my{background:#FFF7ED;border:1px solid #FED7AA}.my .sh{color:#C2410C}.my p{font-size:14.5px;line-height:1.45}.fx{background:#EFF6FF;border:1px solid #BFDBFE}.fx .sh{color:#1D4ED8}.fx p{font-size:14.5px;line-height:1.45}.okk{background:#F0FDF4;border:1px solid #BBF7D0}.okk .sh{color:#15803D}
 .pur{background:#F5F3FF;border:1px solid #DDD6FE;border-radius:12px;padding:10px 12px;margin-bottom:12px}.pur b{display:block;font-size:11.5px;letter-spacing:.06em;color:#6D28D9;margin-bottom:4px}.pur li{font-size:14px;line-height:1.4;margin-left:18px}
 .pi{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.4;margin-top:6px}.pi.dim{opacity:.55}.pn{flex:none;width:22px;height:22px;border-radius:50%;background:#6D28D9;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}.pk{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:8px;background:#EDE9FE;color:#5B21B6;margin-left:4px}.pk.ok{background:#DCFCE7;color:#15803D}.pk.no{background:#FFEDD5;color:#C2410C}.tg{font-size:12.5px;font-weight:700;margin:2px 0 6px;color:#15803D}.tg.x{color:#C2410C}
+#row{display:flex;gap:6px;align-items:flex-start;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}#gl{display:contents}#row .it,#gl>.gc,#gl>.fw{flex:0 0 31%;min-width:0;margin:0}#row #cov{border-radius:10px}.cvx{background:#F5F3FF;border:1px solid #DDD6FE;border-radius:12px;padding:8px}.ct{font-size:10px;font-weight:800;color:#6D28D9;letter-spacing:.06em}.cn{font-size:10px;color:#8E8E93;margin-bottom:4px}.cp{font-size:12.5px;line-height:1.3;margin-top:5px;font-weight:600}#row>.vv{flex:0 0 64%;zoom:.6;border:1px solid #E8E8EC;border-radius:12px;padding:6px}.vv .vg{grid-template-columns:repeat(3,1fr);gap:4px}.vv .vc{min-height:0;padding:5px 6px}.vv .vc i{display:none}.vv .vc b{font-size:12.5px}.vv .vc span{font-size:11px}#gl>.gc,#row>#cov.gc{zoom:.5;padding:14px}#row>#cov.gc *{max-width:100%}#gl .gc div[style*="font-size:20px"]{font-size:26px!important;line-height:1.15!important}#gl>.empty{flex:1}
 .vg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .vc{border:1px solid #E8E8EC;border-radius:10px;padding:7px 7px 8px;min-height:62px}
 .vc b{display:block;font-size:13px;line-height:1.25}
@@ -73,9 +74,9 @@ function render(){var id=IDS[cur];pick();count();$('prev').disabled=cur===0;$('g
  function pl(kind){return '<div class="pur"><b>LESSON PURPOSE (COVER)</b>'+(GO[id]||[]).map(function(x,i){var t=mp.k[i]||'v',on=t===kind;
   var st=t==='g'?(cv[i+1]?'<span class="pk ok">grammar ✓ card</span>':'<span class="pk no">grammar ✗ no card</span>'):t==='t'?'<span class="pk">task</span>':'<span class="pk">vocabulary</span>';
   return '<div class="pi'+(on?'':' dim')+'"><span class="pn">'+(i+1)+'</span><span>'+esc(x)+' '+st+'</span></div>'}).join('')+'</div>'}
- var pur=pl('g'),purv=pl('v');$('main').innerHTML=(my?'<div class="sec '+'my'+'"><div class="sh"><span>My check</span></div><p>'+esc(my.n)+'</p></div>':'<div class="sec okk"><div class="sh"><span>My check</span></div><p style="font-size:14.5px">Grammar and vocabulary look like they match the cover. Please confirm.</p></div>')+'<div class="sec"><div class="sh"><span>Cover</span></div><div class="fw" id="cov"><div class="ld">Loading…</div></div></div><div class="sec" id="gs"><div class="sh"><span>Grammar cards</span><span id="gn"></span></div><div id="gl"><div class="empty">Loading…</div></div>'+qa('g','Do the grammar cards match the cover?')+'</div><div class="sec" id="vs"><div class="sh"><span>Vocabulary</span><span id="vn"></span></div><div id="vl"><div class="empty">Loading…</div></div>'+qa('v','Does the vocabulary match the cover?')+'</div>';
+ var pur=pl('g'),purv=pl('v');$('main').innerHTML=(my?'<div class="sec '+'my'+'"><div class="sh"><span>My check</span></div><p>'+esc(my.n)+'</p></div>':'<div class="sec okk"><div class="sh"><span>My check</span></div><p style="font-size:14.5px">Grammar and vocabulary look like they match the cover. Please confirm.</p></div>')+'<div class="sec" id="gs"><div class="sh"><span>Cover · grammar · vocabulary</span><span id="gn"></span></div><div id="row"><div class="it gc" id="cov"><div class="ld">Loading…</div></div><div id="gl"><div class="empty">Loading…</div></div><div class="it vv" id="vl"><div class="empty">Loading…</div></div></div><div id="vn" style="font-size:12px;color:#8E8E93;margin-top:6px"></div>'+qa('g','Do the grammar cards match the cover?')+qa('v','Does the vocabulary match the cover?')+'</div>';
  wire('g');wire('v');scrollTo(0,0);
- frame(id,0,720,$('cov'));
+ 
  var p=$('probe');p.onload=function(){if(IDS[cur]!==id)return;var d,w;try{d=p.contentDocument;w=p.contentWindow}catch(e){return}
   var sc=[].slice.call(d.querySelectorAll('.scr')),g=[];
   sc.forEach(function(x,j){var t=x.textContent;if(/GRAMMAR/.test(t)&&!/FLASHCARD/.test(t))g.push(j)});
@@ -83,7 +84,12 @@ function render(){var id=IDS[cur];pick();count();$('prev').disabled=cur===0;$('g
   var gl=$('gl');gl.innerHTML=g.length?'':'<div class="empty">No grammar card found in this lesson.</div>';
   fetch('/lesson-'+id+'/?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){if(IDS[cur]!==id)return;
    function tag(ci){return;var a=(MP[id]&&MP[id].c[ci])||[0],d=document.createElement('div');d.className='tg'+(a[0]?'':' x');d.textContent=a[0]?'Card '+(ci+1)+' → Purpose '+a.join(' + ')+': '+a.map(function(n){return (GO[id]||[])[n-1]||''}).join(' / '):'Card '+(ci+1)+' → not on the cover';gl.appendChild(d)}
-   var sd=new DOMParser().parseFromString(h,'text/html'),cards=[].filter.call(sd.querySelectorAll('span'),function(x){return x.textContent.trim()==='GRAMMAR'}).map(function(x){return x.parentElement.parentElement});
+   var sd=new DOMParser().parseFromString(h,'text/html');
+   (function(){var c0=sd.querySelector('.scr'),cv=$('cov');if(!c0||!cv)return;
+    if(c0.querySelector('.pad')&&!c0.querySelector('[style*="border-radius:34px"]')){cv.className='it fw';cv.innerHTML='';frame(id,0,720,cv);return}
+    cv.innerHTML=c0.innerHTML;cv.querySelectorAll('script,audio,button').forEach(function(z){z.remove()});
+    cv.querySelectorAll('[style*="width:330px"]').forEach(function(z){z.style.width='auto';z.style.height='auto'})})();
+   var sd2=sd,cards=[].filter.call(sd.querySelectorAll('span'),function(x){return x.textContent.trim()==='GRAMMAR'}).map(function(x){return x.parentElement.parentElement});
    if(cards.length){$('gn').textContent=cards.length+' card'+(cards.length>1?'s':'');gl.innerHTML='';
     cards.forEach(function(c,ci){tag(ci);var b=document.createElement('div');b.className='gc';b.innerHTML=c.outerHTML;b.querySelectorAll('script,button,audio').forEach(function(z){z.remove()});gl.appendChild(b)});return}
    var sg=[].filter.call(sd.querySelectorAll('.scr'),function(x){var t=x.textContent;return /GRAMMAR/.test(t)&&!/FLASHCARD/.test(t)});
@@ -94,10 +100,11 @@ function render(){var id=IDS[cur];pick();count();$('prev').disabled=cur===0;$('g
   function add(a,b,c){a=(a||'').trim();var key=a.toLowerCase();if(!a||seen[key])return;seen[key]=1;V.push([a,b,c])}
   if(w.DECK&&w.DECK.length)w.DECK.forEach(function(x){add(x.w,x.en,x.ex)});
   d.querySelectorAll('.fcx').forEach(function(x){var f=x.querySelectorAll('.fcxf');if(f.length<2)return;var bk=f[1].children;add(f[0].textContent,bk[0]?bk[0].textContent:'',bk[1]?bk[1].textContent:'')});
-  $('vn').textContent=V.length?V.length+' words':'';
+  $('vn').textContent=V.length?'Vocabulary: '+V.length+' words — swipe the row to see all':'';
   $('vl').innerHTML=V.length?'<div class="vg">'+V.map(function(v){return '<div class="vc"><b>'+esc(v[0])+'</b><span>'+esc(v[1])+'</span>'+(v[2]?'<i>'+esc(v[2])+'</i>':'')+'</div>'}).join('')+'</div>':'<div class="empty">No flashcards found in this lesson.</div>';
  };
  p.src='/lesson-'+id+'/?probe='+Date.now();}
+function cvx(id){return '<div class="ct">COVER</div><div class="cn">'+esc(id.toUpperCase())+'</div>'+(GO[id]||[]).map(function(x,i){return '<div class="cp"><b>'+(i+1)+'.</b> '+esc(String(x).replace(/^\\d+\\. /,''))+'</div>'}).join('')}
 function qa(k,t){return '<div class="q"><p>'+t+'</p><div class="yn"><button class="y" data-k="'+k+'" data-a="ok">✓ Matches</button><button class="n" data-k="'+k+'" data-a="no">✗ Doesn’t match</button></div><textarea id="c'+k+'" placeholder="Your comment (optional)"></textarea></div>'}
 function wire(k){var id=IDS[cur],n=N[id]||{};
  [].forEach.call(document.querySelectorAll('.yn button[data-k="'+k+'"]'),function(b){b.classList.toggle('on',n[k]===b.dataset.a);
@@ -110,7 +117,7 @@ $('prev').onclick=function(){next(-1)};$('next').onclick=$('go').onclick=functio
 $('pick').onchange=function(){go(+$('pick').value)};
 /* swipe left / right to change lesson */
 var sx=0,sy=0;document.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
-document.addEventListener('touchend',function(e){if(/TEXTAREA|SELECT/.test(e.target.tagName))return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>80&&Math.abs(dy)<50)next(dx<0?1:-1)},{passive:true});
+document.addEventListener('touchend',function(e){if(/TEXTAREA|SELECT/.test(e.target.tagName)||e.target.closest('#row'))return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>80&&Math.abs(dy)<50)next(dx<0?1:-1)},{passive:true});
 $('copy').onclick=function(){var L=[];IDS.forEach(function(id){var n=N[id];if(!n)return;var a=[];
   if(n.g)a.push('grammar '+(n.g==='ok'?'matches':'DOES NOT match')+(n.gc?' — '+n.gc:''));else if(n.gc)a.push('grammar — '+n.gc);
   if(n.v)a.push('vocab '+(n.v==='ok'?'matches':'DOES NOT match')+(n.vc?' — '+n.vc:''));else if(n.vc)a.push('vocab — '+n.vc);
