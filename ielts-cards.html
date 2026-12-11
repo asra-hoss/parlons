@@ -48,4 +48,17 @@ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('[data-f]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
  const f=+b.dataset.f;deck=CARDS.map((c,i)=>i).filter(i=>f===0||CARDS[i].part===f);pos=0;flipped=false;render();});
 render();
-</script></body></html>
+</script>
+<script>
+let tx=0,ty=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{
+ const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+ if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+   const btns=[...document.querySelectorAll('button')];
+   const b=btns.find(x=>dx<0?/next/i.test(x.textContent):/prev/i.test(x.textContent));
+   if(b)b.click();
+ }
+},{passive:true});
+</script>
+</body></html>
